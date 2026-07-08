@@ -1,0 +1,289 @@
+<!-- Outer viewport container supporting full-screen file drag and drop -->
+<div class="relative h-screen w-screen flex flex-col bg-[#f4f4f5] text-zinc-800 overflow-hidden font-sans"
+     (dragover)="onDragOver($event)"
+     (dragenter)="onDragOver($event)"
+     (dragleave)="onDragLeave($event)"
+     (drop)="onDrop($event)">
+
+  <!-- Dynamic Drag and Drop Overlay Backdrop -->
+  @if (state.isDragOver()) {
+    <div class="absolute inset-0 z-40 bg-indigo-50/90 backdrop-blur-xs flex flex-col items-center justify-center p-8 transition-all duration-300 pointer-events-none">
+      <div class="border-2 border-dashed border-indigo-500 rounded-3xl p-12 flex flex-col items-center gap-4 max-w-md text-center bg-white shadow-2xl animate-pulse">
+        <mat-icon class="text-6xl text-indigo-600 h-16 w-16 leading-[64px]">cloud_upload</mat-icon>
+        <h3 class="text-xl font-display font-bold text-zinc-900">Drop your attachments here</h3>
+        <p class="text-xs text-zinc-500 leading-relaxed">
+          Accepts multiple files, code snippets, documentation formats, images, audios, and video.
+        </p>
+      </div>
+    </div>
+  }
+
+  <!-- Floating Navigation Toolbar -->
+  <header class="flex items-center justify-between px-6 py-3 bg-white/80 backdrop-blur-md border-b border-zinc-200/80 select-none z-20 shrink-0 shadow-xs">
+    <div class="flex items-center gap-3">
+      <!-- Title Logo badge -->
+      <div class="h-8 w-8 rounded-lg bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-600/10">
+        <mat-icon class="text-sm scale-95 text-white">bubble_chart</mat-icon>
+      </div>
+      <div class="flex flex-col">
+        <h1 class="text-sm font-display font-bold tracking-tight text-zinc-900 leading-tight">Ollama Client</h1>
+        <span class="text-[10px] text-zinc-500 font-mono flex items-center gap-1.5">
+          <span class="relative flex h-1.5 w-1.5">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
+          </span>
+          DeepSeek-R1 Engine
+        </span>
+      </div>
+    </div>
+
+    <!-- Active Mid Toolbar: Model Selector & Search -->
+    <div class="flex items-center gap-3">
+      <!-- Quick Model Selector Dropdown -->
+      <div class="relative flex items-center bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-1.5 text-xs text-zinc-700 font-medium hover:bg-zinc-100 transition-colors">
+        <mat-icon class="text-xs scale-75 text-indigo-600 mr-1.5">smart_toy</mat-icon>
+        <select [value]="state.settings().selectedModel" 
+                (change)="changeModel($event)" 
+                class="bg-transparent outline-none pr-6 cursor-pointer text-zinc-800 font-sans border-none max-w-[160px] truncate font-medium">
+          @for (model of state.models(); track model.digest) {
+            <option [value]="model.name" class="bg-white text-zinc-800">{{ model.name }}</option>
+          }
+          @if (state.models().length === 0) {
+            <option value="" class="bg-white text-zinc-500">Loading models...</option>
+          }
+        </select>
+        <mat-icon class="absolute right-1.5 top-2.5 text-[14px] leading-[14px] pointer-events-none text-zinc-400">expand_more</mat-icon>
+      </div>
+
+      <!-- Quick Search input field -->
+      <div class="relative flex items-center" [class.w-48]="showSearch()" [class.w-8]="!showSearch()">
+        @if (showSearch()) {
+          <input type="text" 
+                 placeholder="Search in chat..." 
+                 [ngModel]="state.searchQuery()"
+                 (ngModelChange)="state.searchQuery.set($event)"
+                 class="w-48 bg-zinc-50 border border-zinc-200 rounded-xl pl-8 pr-3 py-1.5 text-xs text-zinc-800 outline-none transition-all duration-300 focus:border-indigo-500" />
+          <button (click)="showSearch.set(false); state.searchQuery.set('')" class="absolute right-2 text-zinc-400 hover:text-zinc-800 cursor-pointer p-0.5">
+            <mat-icon class="text-[14px] leading-[14px]">close</mat-icon>
+          </button>
+        }
+        <button (click)="showSearch.set(true)" 
+                class="p-2 hover:bg-zinc-100 rounded-xl text-zinc-500 hover:text-zinc-800 cursor-pointer transition-colors"
+                [class.absolute]="showSearch()" [class.left-1.5]="showSearch()" [class.text-indigo-600]="showSearch()">
+          <mat-icon class="text-sm scale-90">search</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Controls: Settings and Wipe -->
+    <div class="flex items-center gap-2">
+      <button (click)="state.clearAllConversations()" 
+              class="p-2 hover:bg-red-50 hover:text-red-600 rounded-xl text-zinc-500 cursor-pointer transition-all" 
+              title="Clear Conversation Logs">
+        <mat-icon class="text-sm scale-90">delete_sweep</mat-icon>
+      </button>
+      <button (click)="showSettings.set(true)" 
+              class="p-2 hover:bg-zinc-100 rounded-xl text-zinc-500 hover:text-zinc-800 cursor-pointer transition-colors" 
+              title="Open Settings Dialog">
+        <mat-icon class="text-sm scale-90">settings</mat-icon>
+      </button>
+    </div>
+  </header>
+
+  <!-- Large Chat Conversation scroll area -->
+  <main #scrollContainer 
+        (scroll)="onScroll()"
+        class="flex-1 overflow-y-auto px-4 py-6 md:px-8 space-y-6 relative select-text z-10 scroll-smooth">
+    
+    @if (state.filteredMessages().length === 0) {
+      <!-- Center Splash Welcome Layout when conversation empty -->
+      <div class="max-w-2xl mx-auto flex flex-col items-center justify-center min-h-[60vh] text-center p-6 space-y-8 select-none">
+        
+        <div class="space-y-3.5">
+          <!-- Main Display Logo -->
+          <div class="h-16 w-16 rounded-2xl bg-indigo-600 mx-auto flex items-center justify-center shadow-xl shadow-indigo-600/10">
+            <mat-icon class="text-4xl text-white h-10 w-10 leading-[40px]">blur_on</mat-icon>
+          </div>
+          
+          <div class="space-y-2">
+            <h2 class="text-3xl font-display font-bold text-zinc-900 tracking-tight">How can I assist you?</h2>
+            <p class="text-xs text-zinc-500 max-w-md mx-auto leading-relaxed">
+              This local interface communicates securely with your localhost Ollama service. All computation, logs, and files remain offline.
+            </p>
+          </div>
+        </div>
+
+        <!-- Suggestions Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full text-left pt-4">
+          @for (s of suggestions; track $index) {
+            <button (click)="applySuggestion(s.text)"
+                    class="p-4 bg-white hover:bg-zinc-50 border border-zinc-200 hover:border-zinc-300 rounded-2xl cursor-pointer transition-all hover:shadow-md flex flex-col gap-2 text-zinc-700 hover:text-zinc-900 group">
+              <div class="flex items-center gap-2">
+                <mat-icon class="text-xs scale-90 text-indigo-600 group-hover:scale-105 transition-transform">{{ s.icon }}</mat-icon>
+                <span class="text-xs font-bold font-display tracking-wide text-zinc-800">{{ s.title }}</span>
+              </div>
+              <p class="text-[11px] text-zinc-500 leading-normal line-clamp-2 pr-2">{{ s.text }}</p>
+            </button>
+          }
+        </div>
+      </div>
+    } @else {
+      <!-- Active Message Threads -->
+      <div class="max-w-3xl mx-auto space-y-6 pb-24">
+        @for (msg of state.filteredMessages(); track msg.id) {
+          <app-chat-message [message]="msg"
+                            (delete)="state.deleteMessage($event)"
+                            (pin)="state.togglePinMessage($event)"
+                            (edit)="onEditMessage($event)"
+                            (regenerate)="state.regenerateLastResponse()"
+                            (viewImage)="selectedPreviewImage.set($event)"
+                            (viewVideo)="selectedPreviewVideo.set($event)">
+          </app-chat-message>
+        }
+      </div>
+    }
+
+    <!-- Scroll to bottom float indicator -->
+    @if (!isScrollAtBottom() && state.filteredMessages().length > 0) {
+      <button (click)="scrollToBottom()" 
+              class="fixed bottom-32 right-8 z-30 h-10 w-10 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 cursor-pointer transition-all border border-indigo-400/20">
+        <mat-icon>arrow_downward</mat-icon>
+      </button>
+    }
+  </main>
+
+  <!-- Bottom input action panel container -->
+  <footer class="bg-gradient-to-t from-[#f4f4f5] via-[#f4f4f5]/95 to-transparent pt-6 pb-6 px-4 z-20 shrink-0">
+    <div class="max-w-3xl mx-auto relative space-y-3">
+      
+      <!-- Attachment Previews bar right above text entry -->
+      @if (state.tempAttachments().length > 0) {
+        <div class="flex gap-2 pb-2.5 overflow-x-auto no-scrollbar scroll-smooth">
+          @for (att of state.tempAttachments(); track att.id) {
+            <app-attachment-preview-card [attachment]="att"
+                                          (remove)="state.removeTempAttachment($event)"
+                                          (viewImage)="selectedPreviewImage.set($event)">
+            </app-attachment-preview-card>
+          }
+        </div>
+      }
+
+      <!-- Bottom Glassmorphism Input Shell -->
+      <div class="relative bg-white border border-zinc-200 rounded-2xl shadow-xl flex flex-col overflow-hidden group focus-within:border-indigo-500 focus-within:ring-1 focus-within:ring-indigo-500/10 transition-all">
+        
+        <!-- Voice Recording Overlay Dashboard Panel -->
+        @if (state.isRecording()) {
+          <div class="flex items-center justify-between p-4 bg-red-50 border-b border-red-100 text-red-800">
+            <div class="flex items-center gap-3">
+              <span class="flex h-2.5 w-2.5 relative">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
+              </span>
+              <span class="text-xs font-mono font-bold tracking-widest text-red-700">
+                {{ formatTimer(state.recordingDuration()) }}
+              </span>
+              <div class="flex gap-1 items-center px-1.5">
+                <span class="h-3 w-1 bg-red-400/60 rounded animate-pulse" style="animation-delay: 0ms"></span>
+                <span class="h-4.5 w-1 bg-red-400/80 rounded animate-pulse" style="animation-delay: 100ms"></span>
+                <span class="h-3 w-1 bg-red-400/60 rounded animate-pulse" style="animation-delay: 200ms"></span>
+              </div>
+              @if (state.transcribedText()) {
+                <span class="text-xs text-red-650 truncate max-w-sm italic pr-4">"{{ state.transcribedText() }}"</span>
+              }
+            </div>
+
+            <div class="flex items-center gap-2">
+              <!-- Pause/Resume -->
+              <button (click)="state.recordingPaused() ? state.resumeRecording() : state.pauseRecording()"
+                      class="px-2.5 py-1 hover:bg-red-100 rounded-lg text-xs font-semibold cursor-pointer text-red-800">
+                {{ state.recordingPaused() ? 'Resume' : 'Pause' }}
+              </button>
+              
+              <!-- Cancel -->
+              <button (click)="state.cancelRecording()"
+                      class="px-2.5 py-1 hover:bg-red-100 text-red-600 rounded-lg text-xs font-semibold cursor-pointer">
+                Cancel
+              </button>
+
+              <!-- Apply / Save -->
+              <button (click)="state.stopRecording()"
+                      class="px-3 py-1 bg-red-600 hover:bg-red-500 text-white rounded-lg text-xs font-bold cursor-pointer">
+                Apply Recording
+              </button>
+            </div>
+          </div>
+        }
+
+        <!-- Multi-line Prompt Textarea input -->
+        <div class="flex-1 flex items-end p-2.5 pl-4 pr-14 relative">
+          <!-- Attachments picker button trigger -->
+          <button (click)="triggerFileInput(filePicker)" 
+                  class="p-0 h-6 w-6 hover:bg-zinc-100 rounded-xl text-zinc-500 hover:text-zinc-800 cursor-pointer transition-colors shrink-0 mb-0.5" 
+                  title="Attach Files / Media">
+            <mat-icon class="scale-95">add</mat-icon>
+          </button>
+          <input type="file" #filePicker multiple class="hidden" (change)="onFileSelected($event)">
+
+          <!-- Text Entry field -->
+          <textarea #promptArea
+                    rows="1"
+                    [ngModel]="promptText()"
+                    (ngModelChange)="promptText.set($event)"
+                    (input)="autoResizeTextarea()"
+                    (keydown)="onKeyDown($event)"
+                    placeholder="Ask DeepSeek-R1, attach media or write code..."
+                    class="flex-1 bg-transparent border-none text-sm text-zinc-800 outline-none resize-none pl-2.5 pr-2 pt-2.5 pb-2 min-h-[40px] max-h-48 leading-relaxed focus:ring-0 placeholder-zinc-400">
+          </textarea>
+
+          <!-- Voice / Mic record button -->
+          <button (click)="toggleVoiceRecording()" 
+                  class="p-0 h-6 w-6 hover:bg-zinc-100 rounded-xl text-zinc-500 hover:text-zinc-850 cursor-pointer transition-colors shrink-0 mb-0.5" 
+                  [class.text-red-500]="state.isRecording()"
+                  [title]="state.isRecording() ? 'Stop Recording' : 'Record Microphone Audio'">
+            <mat-icon class="scale-95 text-zinc-500">{{ state.isRecording() ? 'mic_off' : 'mic' }}</mat-icon>
+          </button>
+
+          <!-- Send / Stop generating action trigger button -->
+          <div class="absolute right-3.5 bottom-2.5 shrink-0">
+            <button (click)="handleSend()" 
+                    [ngClass]="state.isGenerating() ? 'bg-red-500 hover:bg-red-600 shadow-xs' : 'bg-indigo-600 hover:bg-indigo-500 shadow-xs'"
+                    class="h-8 w-8 rounded-xl flex items-center justify-center text-white cursor-pointer transition-all scale-95 hover:scale-100 active:scale-95">
+              <mat-icon class="text-sm scale-90">{{ state.isGenerating() ? 'stop' : 'arrow_upward' }}</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Privacy Policy Info footer text -->
+      <div class="flex items-center justify-between text-[10px] text-zinc-400 px-1 font-sans select-none">
+        <span>Ollama core running on local interface</span>
+        <span>Press <kbd class="px-1.5 py-0.5 rounded bg-zinc-200 border border-zinc-300 font-mono text-[9px] text-zinc-500">Enter</kbd> to Send</span>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- Overlays -->
+
+  <!-- Settings overlay dialog modal panel -->
+  @if (showSettings()) {
+    <app-settings-overlay (closeOverlay)="showSettings.set(false)">
+    </app-settings-overlay>
+  }
+
+  <!-- Image preview container modal zoom rotate download -->
+  @if (selectedPreviewImage()) {
+    <app-image-preview [imageUrl]="selectedPreviewImage()!.previewUrl" 
+                       [title]="selectedPreviewImage()!.name" 
+                       (closeOverlay)="selectedPreviewImage.set(null)">
+    </app-image-preview>
+  }
+
+  <!-- Video Player embedded controls -->
+  @if (selectedPreviewVideo()) {
+    <app-video-player [attachment]="selectedPreviewVideo()!" 
+                      (closeOverlay)="selectedPreviewVideo.set(null)">
+    </app-video-player>
+  }
+
+</div>

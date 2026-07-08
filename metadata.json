@@ -1,0 +1,6 @@
+{
+  "name": "Ollama AI Client",
+  "description": "A modern, standalone Angular 21 local AI client for Ollama, supporting file attachments, audio recording, streaming responses, and rich formatting options.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
