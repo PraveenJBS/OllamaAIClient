@@ -1,5 +1,5 @@
 <!-- Outer viewport container supporting full-screen file drag and drop -->
-<div class="relative h-screen w-screen flex flex-col bg-[#f4f4f5] text-zinc-800 overflow-hidden font-sans"
+<div class="relative h-screen w-screen flex flex-col bg-[#f4f4f5] dark:bg-zinc-950 text-zinc-800 dark:text-zinc-100 overflow-hidden font-sans"
      (dragover)="onDragOver($event)"
      (dragenter)="onDragOver($event)"
      (dragleave)="onDragLeave($event)"
@@ -7,11 +7,11 @@
 
   <!-- Dynamic Drag and Drop Overlay Backdrop -->
   @if (state.isDragOver()) {
-    <div class="absolute inset-0 z-40 bg-indigo-50/90 backdrop-blur-xs flex flex-col items-center justify-center p-8 transition-all duration-300 pointer-events-none">
-      <div class="border-2 border-dashed border-indigo-500 rounded-3xl p-12 flex flex-col items-center gap-4 max-w-md text-center bg-white shadow-2xl animate-pulse">
-        <mat-icon class="text-6xl text-indigo-600 h-16 w-16 leading-[64px]">cloud_upload</mat-icon>
-        <h3 class="text-xl font-display font-bold text-zinc-900">Drop your attachments here</h3>
-        <p class="text-xs text-zinc-500 leading-relaxed">
+    <div class="absolute inset-0 z-40 bg-indigo-50/90 dark:bg-zinc-900/90 backdrop-blur-xs flex flex-col items-center justify-center p-8 transition-all duration-300 pointer-events-none">
+      <div class="border-2 border-dashed border-indigo-500 rounded-3xl p-12 flex flex-col items-center gap-4 max-w-md text-center bg-white dark:bg-zinc-950 shadow-2xl animate-pulse">
+        <mat-icon class="text-6xl text-emerald-600 dark:text-emerald-400 h-16 w-16 leading-[64px]">cloud_upload</mat-icon>
+        <h3 class="text-xl font-display font-bold text-zinc-900 dark:text-zinc-50">Drop your attachments here</h3>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
           Accepts multiple files, code snippets, documentation formats, images, audios, and video.
         </p>
       </div>
@@ -19,15 +19,15 @@
   }
 
   <!-- Floating Navigation Toolbar -->
-  <header class="flex items-center justify-between px-6 py-3 bg-white/80 backdrop-blur-md border-b border-zinc-200/80 select-none z-20 shrink-0 shadow-xs">
+  <header class="flex items-center justify-between px-6 py-3 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md border-b border-zinc-200/80 dark:border-zinc-800/80 select-none z-20 shrink-0 shadow-xs">
     <div class="flex items-center gap-3">
       <!-- Title Logo badge -->
-      <div class="h-8 w-8 rounded-lg bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-600/10">
+      <div class="h-8 w-8 rounded-lg bg-emerald-600 flex items-center justify-center shadow-lg shadow-indigo-600/10">
         <mat-icon class="text-sm scale-95 text-white">bubble_chart</mat-icon>
       </div>
       <div class="flex flex-col">
-        <h1 class="text-sm font-display font-bold tracking-tight text-zinc-900 leading-tight">Ollama Client</h1>
-        <span class="text-[10px] text-zinc-500 font-mono flex items-center gap-1.5">
+        <h1 class="text-sm font-display font-bold tracking-tight text-zinc-900 dark:text-zinc-50 leading-tight">Ollama Client</h1>
+        <span class="text-[10px] text-zinc-500 dark:text-zinc-450 font-mono flex items-center gap-1.5">
           <span class="relative flex h-1.5 w-1.5">
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
             <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
@@ -37,24 +37,8 @@
       </div>
     </div>
 
-    <!-- Active Mid Toolbar: Model Selector & Search -->
+    <!-- Active Mid Toolbar: Search -->
     <div class="flex items-center gap-3">
-      <!-- Quick Model Selector Dropdown -->
-      <div class="relative flex items-center bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-1.5 text-xs text-zinc-700 font-medium hover:bg-zinc-100 transition-colors">
-        <mat-icon class="text-xs scale-75 text-indigo-600 mr-1.5">smart_toy</mat-icon>
-        <select [value]="state.settings().selectedModel" 
-                (change)="changeModel($event)" 
-                class="bg-transparent outline-none pr-6 cursor-pointer text-zinc-800 font-sans border-none max-w-[160px] truncate font-medium">
-          @for (model of state.models(); track model.digest) {
-            <option [value]="model.name" class="bg-white text-zinc-800">{{ model.name }}</option>
-          }
-          @if (state.models().length === 0) {
-            <option value="" class="bg-white text-zinc-500">Loading models...</option>
-          }
-        </select>
-        <mat-icon class="absolute right-1.5 top-2.5 text-[14px] leading-[14px] pointer-events-none text-zinc-400">expand_more</mat-icon>
-      </div>
-
       <!-- Quick Search input field -->
       <div class="relative flex items-center" [class.w-48]="showSearch()" [class.w-8]="!showSearch()">
         @if (showSearch()) {
@@ -62,14 +46,14 @@
                  placeholder="Search in chat..." 
                  [ngModel]="state.searchQuery()"
                  (ngModelChange)="state.searchQuery.set($event)"
-                 class="w-48 bg-zinc-50 border border-zinc-200 rounded-xl pl-8 pr-3 py-1.5 text-xs text-zinc-800 outline-none transition-all duration-300 focus:border-indigo-500" />
-          <button (click)="showSearch.set(false); state.searchQuery.set('')" class="absolute right-2 text-zinc-400 hover:text-zinc-800 cursor-pointer p-0.5">
+                 class="w-48 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl pl-8 pr-3 py-1.5 text-xs text-zinc-800 dark:text-zinc-200 outline-none transition-all duration-300 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/10" />
+          <button (click)="showSearch.set(false); state.searchQuery.set('')" class="absolute right-2 text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-100 cursor-pointer p-0.5">
             <mat-icon class="text-[14px] leading-[14px]">close</mat-icon>
           </button>
         }
         <button (click)="showSearch.set(true)" 
-                class="p-2 hover:bg-zinc-100 rounded-xl text-zinc-500 hover:text-zinc-800 cursor-pointer transition-colors"
-                [class.absolute]="showSearch()" [class.left-1.5]="showSearch()" [class.text-indigo-600]="showSearch()">
+                class="p-2 hover:bg-zinc-100 dark:hover:bg-zinc-900 rounded-xl text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-100 cursor-pointer transition-colors"
+                [class.absolute]="showSearch()" [class.left-1.5]="showSearch()" [class.text-emerald-600]="showSearch()" [class.dark:text-emerald-400]="showSearch()">
           <mat-icon class="text-sm scale-90">search</mat-icon>
         </button>
       </div>
@@ -78,22 +62,57 @@
     <!-- Right Controls: Settings and Wipe -->
     <div class="flex items-center gap-2">
       <button (click)="state.clearAllConversations()" 
-              class="p-2 hover:bg-red-50 hover:text-red-600 rounded-xl text-zinc-500 cursor-pointer transition-all" 
+              class="p-2 hover:bg-red-50 dark:hover:bg-red-950/20 hover:text-red-600 rounded-xl text-zinc-500 dark:text-zinc-400 cursor-pointer transition-all" 
               title="Clear Conversation Logs">
         <mat-icon class="text-sm scale-90">delete_sweep</mat-icon>
       </button>
       <button (click)="showSettings.set(true)" 
-              class="p-2 hover:bg-zinc-100 rounded-xl text-zinc-500 hover:text-zinc-800 cursor-pointer transition-colors" 
+              class="p-2 hover:bg-zinc-100 dark:hover:bg-zinc-900 rounded-xl text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-100 cursor-pointer transition-colors" 
               title="Open Settings Dialog">
         <mat-icon class="text-sm scale-90">settings</mat-icon>
       </button>
     </div>
   </header>
 
+  <!-- Interactive Model Pulling Helper Banner -->
+  @if (!isCurrentModelPulled() && state.settings().selectedModel) {
+    <div class="bg-amber-50 dark:bg-amber-950/20 border-b border-amber-200 dark:border-amber-900 px-6 py-2.5 flex items-center justify-between text-xs text-amber-800 dark:text-amber-300 z-20">
+      <div class="flex items-center gap-2 flex-1 mr-4">
+        @if (state.isPullingModel()) {
+          <mat-icon class="text-emerald-600 dark:text-emerald-400 animate-spin scale-90">sync</mat-icon>
+          <div class="flex-1 space-y-1">
+            <div class="flex justify-between items-center text-[11px]">
+              <span class="font-medium">Downloading <strong class="font-mono text-emerald-600 dark:text-emerald-400">{{ state.settings().selectedModel }}</strong>: {{ state.pullStatus() }}</span>
+              <span class="font-bold font-mono">{{ state.pullProgress() }}%</span>
+            </div>
+            <div class="w-full bg-amber-200/50 dark:bg-amber-900/30 rounded-full h-1.5 overflow-hidden">
+              <div class="bg-emerald-600 dark:bg-indigo-400 h-full rounded-full transition-all duration-300" [style.width.%]="state.pullProgress()"></div>
+            </div>
+          </div>
+        } @else {
+          <mat-icon class="text-amber-600 dark:text-amber-400 scale-90">warning_amber</mat-icon>
+          <span>Model <strong class="font-mono text-emerald-600 dark:text-emerald-400 font-bold">{{ state.settings().selectedModel }}</strong> is selected but not downloaded. Click Pull to download it automatically.</span>
+        }
+      </div>
+      @if (!state.isPullingModel()) {
+        <button (click)="state.pullNewModel(state.settings().selectedModel)" 
+                class="px-3 py-1 bg-amber-600 hover:bg-amber-700 text-white dark:bg-indigo-650 dark:hover:bg-emerald-600 rounded-lg font-bold cursor-pointer transition-colors shadow-sm flex items-center gap-1">
+          <mat-icon class="text-xs scale-75">cloud_download</mat-icon>
+          Pull Model
+        </button>
+      } @else {
+        <button (click)="state.cancelPullModel()" 
+                class="px-3 py-1 bg-red-100 hover:bg-red-200 text-red-700 dark:bg-red-950/40 dark:text-red-300 dark:border dark:border-red-900/50 rounded-lg font-bold cursor-pointer transition-colors">
+          Cancel
+        </button>
+      }
+    </div>
+  }
+
   <!-- Large Chat Conversation scroll area -->
   <main #scrollContainer 
         (scroll)="onScroll()"
-        class="flex-1 overflow-y-auto px-4 py-6 md:px-8 space-y-6 relative select-text z-10 scroll-smooth">
+        class="flex-1 overflow-y-auto px-4 py-6 md:px-8 space-y-6 relative select-text z-10">
     
     @if (state.filteredMessages().length === 0) {
       <!-- Center Splash Welcome Layout when conversation empty -->
@@ -101,13 +120,13 @@
         
         <div class="space-y-3.5">
           <!-- Main Display Logo -->
-          <div class="h-16 w-16 rounded-2xl bg-indigo-600 mx-auto flex items-center justify-center shadow-xl shadow-indigo-600/10">
+          <div class="h-16 w-16 rounded-2xl bg-emerald-600 mx-auto flex items-center justify-center shadow-xl shadow-indigo-600/10">
             <mat-icon class="text-4xl text-white h-10 w-10 leading-[40px]">blur_on</mat-icon>
           </div>
           
           <div class="space-y-2">
-            <h2 class="text-3xl font-display font-bold text-zinc-900 tracking-tight">How can I assist you?</h2>
-            <p class="text-xs text-zinc-500 max-w-md mx-auto leading-relaxed">
+            <h2 class="text-3xl font-display font-bold text-zinc-900 dark:text-zinc-50 tracking-tight">How can I assist you?</h2>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 max-w-md mx-auto leading-relaxed">
               This local interface communicates securely with your localhost Ollama service. All computation, logs, and files remain offline.
             </p>
           </div>
@@ -117,12 +136,12 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full text-left pt-4">
           @for (s of suggestions; track $index) {
             <button (click)="applySuggestion(s.text)"
-                    class="p-4 bg-white hover:bg-zinc-50 border border-zinc-200 hover:border-zinc-300 rounded-2xl cursor-pointer transition-all hover:shadow-md flex flex-col gap-2 text-zinc-700 hover:text-zinc-900 group">
+                    class="p-4 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-850/50 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 rounded-2xl cursor-pointer transition-all hover:shadow-md flex flex-col gap-2 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 group shadow-xs">
               <div class="flex items-center gap-2">
-                <mat-icon class="text-xs scale-90 text-indigo-600 group-hover:scale-105 transition-transform">{{ s.icon }}</mat-icon>
-                <span class="text-xs font-bold font-display tracking-wide text-zinc-800">{{ s.title }}</span>
+                <mat-icon class="text-xs scale-90 text-emerald-600 dark:text-emerald-400 group-hover:scale-105 transition-transform">{{ s.icon }}</mat-icon>
+                <span class="text-xs font-bold font-display tracking-wide text-zinc-800 dark:text-zinc-200">{{ s.title }}</span>
               </div>
-              <p class="text-[11px] text-zinc-500 leading-normal line-clamp-2 pr-2">{{ s.text }}</p>
+              <p class="text-[11px] text-zinc-500 dark:text-zinc-400 leading-normal line-clamp-2 pr-2">{{ s.text }}</p>
             </button>
           }
         </div>
@@ -146,14 +165,14 @@
     <!-- Scroll to bottom float indicator -->
     @if (!isScrollAtBottom() && state.filteredMessages().length > 0) {
       <button (click)="scrollToBottom()" 
-              class="fixed bottom-32 right-8 z-30 h-10 w-10 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 cursor-pointer transition-all border border-indigo-400/20">
+              class="fixed bottom-32 right-8 z-30 h-10 w-10 rounded-full bg-emerald-600 hover:bg-indigo-500 text-white flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 cursor-pointer transition-all border border-indigo-400/20">
         <mat-icon>arrow_downward</mat-icon>
       </button>
     }
   </main>
 
   <!-- Bottom input action panel container -->
-  <footer class="bg-gradient-to-t from-[#f4f4f5] via-[#f4f4f5]/95 to-transparent pt-6 pb-6 px-4 z-20 shrink-0">
+  <footer class="bg-gradient-to-t from-[#f4f4f5] dark:from-zinc-950 via-[#f4f4f5]/95 dark:via-zinc-950/95 to-transparent pt-6 pb-6 px-4 z-20 shrink-0">
     <div class="max-w-3xl mx-auto relative space-y-3">
       
       <!-- Attachment Previews bar right above text entry -->
@@ -169,17 +188,48 @@
       }
 
       <!-- Bottom Glassmorphism Input Shell -->
-      <div class="relative bg-white border border-zinc-200 rounded-2xl shadow-xl flex flex-col overflow-hidden group focus-within:border-indigo-500 focus-within:ring-1 focus-within:ring-indigo-500/10 transition-all">
+      <div class="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-xl flex flex-col overflow-hidden group focus-within:border-indigo-500 dark:focus-within:border-indigo-400 focus-within:ring-1 focus-within:ring-indigo-500/10 dark:focus-within:ring-indigo-400/10 transition-all">
+        
+        <!-- Input shell model selector bar / helper bar -->
+        <div class="flex items-center justify-between px-4 py-2 border-b border-zinc-100 dark:border-zinc-800/60 bg-zinc-50/50 dark:bg-zinc-950/30 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-medium text-zinc-400 dark:text-zinc-550 select-none flex items-center gap-1">
+              <mat-icon class="text-xs scale-75 text-emerald-650 dark:text-emerald-400">smart_toy</mat-icon> Model:
+            </span>
+            <!-- Quick Model Selector Dropdown -->
+            <div class="relative flex items-center bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-750 rounded-lg px-2 py-0.5 text-[11px] text-zinc-700 dark:text-zinc-300 font-medium hover:bg-zinc-150 dark:hover:bg-zinc-700 transition-colors shadow-xs">
+              <select [value]="state.settings().selectedModel" 
+                      (change)="changeModel($event)" 
+                      class="bg-transparent outline-none pr-5 cursor-pointer text-zinc-800 dark:text-zinc-200 font-sans border-none max-w-[150px] truncate font-medium">
+                @for (model of state.models(); track model.digest) {
+                  <option [value]="model.name" class="bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-100">{{ model.name }}</option>
+                }
+                <!-- Always include qwen2.5-coder:7b if not present in state.models() -->
+                @if (!hasModel('qwen2.5-coder:7b')) {
+                  <option value="qwen2.5-coder:7b" class="bg-white dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400">qwen2.5-coder:7b (Pull Required)</option>
+                }
+                <!-- Always include deepseek-r1:8b if not present in state.models() -->
+                @if (!hasModel('deepseek-r1:8b')) {
+                  <option value="deepseek-r1:8b" class="bg-white dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400">deepseek-r1:8b (Pull Required)</option>
+                }
+                @if (state.models().length === 0 && hasModel('qwen2.5-coder:7b') && hasModel('deepseek-r1:8b')) {
+                  <option value="" class="bg-white dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400">Loading models...</option>
+                }
+              </select>
+            </div>
+          </div>
+          <span class="text-[10px] font-mono text-zinc-450 dark:text-zinc-500 select-none">Ollama API Engine</span>
+        </div>
         
         <!-- Voice Recording Overlay Dashboard Panel -->
         @if (state.isRecording()) {
-          <div class="flex items-center justify-between p-4 bg-red-50 border-b border-red-100 text-red-800">
+          <div class="flex items-center justify-between p-4 bg-red-50 dark:bg-red-950/20 border-b border-red-100 dark:border-red-900/30 text-red-800 dark:text-red-350">
             <div class="flex items-center gap-3">
               <span class="flex h-2.5 w-2.5 relative">
                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
                 <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
               </span>
-              <span class="text-xs font-mono font-bold tracking-widest text-red-700">
+              <span class="text-xs font-mono font-bold tracking-widest text-red-700 dark:text-red-400">
                 {{ formatTimer(state.recordingDuration()) }}
               </span>
               <div class="flex gap-1 items-center px-1.5">
@@ -188,20 +238,20 @@
                 <span class="h-3 w-1 bg-red-400/60 rounded animate-pulse" style="animation-delay: 200ms"></span>
               </div>
               @if (state.transcribedText()) {
-                <span class="text-xs text-red-650 truncate max-w-sm italic pr-4">"{{ state.transcribedText() }}"</span>
+                <span class="text-xs text-red-650 dark:text-red-300 truncate max-w-sm italic pr-4">"{{ state.transcribedText() }}"</span>
               }
             </div>
 
             <div class="flex items-center gap-2">
               <!-- Pause/Resume -->
               <button (click)="state.recordingPaused() ? state.resumeRecording() : state.pauseRecording()"
-                      class="px-2.5 py-1 hover:bg-red-100 rounded-lg text-xs font-semibold cursor-pointer text-red-800">
+                      class="px-2.5 py-1 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg text-xs font-semibold cursor-pointer text-red-800 dark:text-red-300">
                 {{ state.recordingPaused() ? 'Resume' : 'Pause' }}
               </button>
               
               <!-- Cancel -->
               <button (click)="state.cancelRecording()"
-                      class="px-2.5 py-1 hover:bg-red-100 text-red-600 rounded-lg text-xs font-semibold cursor-pointer">
+                      class="px-2.5 py-1 hover:bg-red-100 dark:hover:bg-red-900/30 text-red-600 dark:text-red-450 rounded-lg text-xs font-semibold cursor-pointer">
                 Cancel
               </button>
 
@@ -215,38 +265,34 @@
         }
 
         <!-- Multi-line Prompt Textarea input -->
-        <div class="flex-1 flex items-end p-2.5 pl-4 pr-14 relative">
+        <div class="flex-1 flex items-center p-2.5 pl-4 pr-14 relative">
           <!-- Attachments picker button trigger -->
           <button (click)="triggerFileInput(filePicker)" 
-                  class="p-0 h-6 w-6 hover:bg-zinc-100 rounded-xl text-zinc-500 hover:text-zinc-800 cursor-pointer transition-colors shrink-0 mb-0.5" 
+                  class="p-0 w-6 h-6 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl text-zinc-500 dark:text-zinc-450 hover:text-zinc-800 dark:hover:text-zinc-100 cursor-pointer transition-colors shrink-0 mb-0.5" 
                   title="Attach Files / Media">
             <mat-icon class="scale-95">add</mat-icon>
           </button>
           <input type="file" #filePicker multiple class="hidden" (change)="onFileSelected($event)">
 
           <!-- Text Entry field -->
-          <textarea #promptArea
-                    rows="1"
-                    [ngModel]="promptText()"
-                    (ngModelChange)="promptText.set($event)"
-                    (input)="autoResizeTextarea()"
-                    (keydown)="onKeyDown($event)"
-                    placeholder="Ask DeepSeek-R1, attach media or write code..."
-                    class="flex-1 bg-transparent border-none text-sm text-zinc-800 outline-none resize-none pl-2.5 pr-2 pt-2.5 pb-2 min-h-[40px] max-h-48 leading-relaxed focus:ring-0 placeholder-zinc-400">
+          <textarea #promptArea rows="1" [ngModel]="promptText()"
+              (ngModelChange)="promptText.set($event)" (input)="autoResizeTextarea()" (keydown)="onKeyDown($event)"
+              [placeholder]="'Ask ' + (state.settings().selectedModel || 'DeepSeek-R1') + ', attach media or write code...'"
+              class="flex-1 bg-transparent border-none text-sm text-zinc-800 dark:text-zinc-100 outline-none resize-none pl-2.5 pr-2 pt-2.5 pb-2 min-h-[40px] max-h-48 leading-relaxed focus:ring-0 placeholder-zinc-400 dark:placeholder-zinc-500">
           </textarea>
 
           <!-- Voice / Mic record button -->
           <button (click)="toggleVoiceRecording()" 
-                  class="p-0 h-6 w-6 hover:bg-zinc-100 rounded-xl text-zinc-500 hover:text-zinc-850 cursor-pointer transition-colors shrink-0 mb-0.5" 
+                  class="p-0 w-6 h-6 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl text-zinc-500 dark:text-zinc-450 hover:text-zinc-850 dark:hover:text-zinc-100 cursor-pointer transition-colors shrink-0 mb-0.5" 
                   [class.text-red-500]="state.isRecording()"
                   [title]="state.isRecording() ? 'Stop Recording' : 'Record Microphone Audio'">
-            <mat-icon class="scale-95 text-zinc-500">{{ state.isRecording() ? 'mic_off' : 'mic' }}</mat-icon>
+            <mat-icon class="scale-95 text-zinc-500 dark:text-zinc-400">{{ state.isRecording() ? 'mic_off' : 'mic' }}</mat-icon>
           </button>
 
           <!-- Send / Stop generating action trigger button -->
-          <div class="absolute right-3.5 bottom-2.5 shrink-0">
+          <div class="absolute right-3.5 bottom-3.5 shrink-0">
             <button (click)="handleSend()" 
-                    [ngClass]="state.isGenerating() ? 'bg-red-500 hover:bg-red-600 shadow-xs' : 'bg-indigo-600 hover:bg-indigo-500 shadow-xs'"
+                    [ngClass]="state.isGenerating() ? 'bg-red-500 hover:bg-red-600 shadow-xs' : 'bg-emerald-600 hover:bg-indigo-500 shadow-xs'"
                     class="h-8 w-8 rounded-xl flex items-center justify-center text-white cursor-pointer transition-all scale-95 hover:scale-100 active:scale-95">
               <mat-icon class="text-sm scale-90">{{ state.isGenerating() ? 'stop' : 'arrow_upward' }}</mat-icon>
             </button>
@@ -255,9 +301,9 @@
       </div>
       
       <!-- Privacy Policy Info footer text -->
-      <div class="flex items-center justify-between text-[10px] text-zinc-400 px-1 font-sans select-none">
+      <div class="flex items-center justify-between text-[10px] text-zinc-400 dark:text-zinc-500 px-1 font-sans select-none">
         <span>Ollama core running on local interface</span>
-        <span>Press <kbd class="px-1.5 py-0.5 rounded bg-zinc-200 border border-zinc-300 font-mono text-[9px] text-zinc-500">Enter</kbd> to Send</span>
+        <span>Press <kbd class="px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 font-mono text-[9px] text-zinc-500 dark:text-zinc-400">Enter</kbd> to Send</span>
       </div>
 
     </div>

@@ -179,18 +179,22 @@ export class ChatStateService {
       const response = await this.ollamaApi.getModels(url);
       this.models.set(response.models);
       
-      // Select model if not set or if current model is not in list
+      // Select model if not set or if current model is not in list (protecting unpulled selections)
       const currentSelected = this.settings().selectedModel;
       if (response.models.length > 0) {
         const found = response.models.some(m => m.name === currentSelected || m.model === currentSelected);
-        if (!found || !currentSelected) {
+        // Do not overwrite if it is currently set to a valid placeholder name like qwen2.5-coder:7b or deepseek-r1:8b
+        if (!currentSelected || (!found && currentSelected !== 'qwen2.5-coder:7b' && currentSelected !== 'deepseek-r1:8b')) {
           // Default to deepseek if present, else first model
           const deepseek = response.models.find(m => m.name.toLowerCase().includes('deepseek'));
           const nextModel = deepseek ? deepseek.name : response.models[0].name;
           this.updateSettings({ selectedModel: nextModel });
         }
       } else {
-        this.updateSettings({ selectedModel: '' });
+        // If no models pulled yet and nothing selected, default to qwen2.5-coder:7b as a placeholder so they can pull it
+        if (!currentSelected) {
+          this.updateSettings({ selectedModel: 'qwen2.5-coder:7b' });
+        }
       }
     } catch (err) {
       const error = err as Error;

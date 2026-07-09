@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal, ElementRef, ViewChild, effect } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, ElementRef, ViewChild, effect, computed, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
@@ -43,6 +43,13 @@ export class App {
   readonly selectedPreviewImage = signal<Attachment | null>(null);
   readonly selectedPreviewVideo = signal<Attachment | null>(null);
 
+  // Computed helper to check if selected model is already pulled
+  readonly isCurrentModelPulled = computed(() => {
+    const selected = this.state.settings().selectedModel;
+    if (!selected) return true;
+    return this.state.models().some(m => m.name === selected || m.name.split(':')[0] === selected);
+  });
+
   // Suggestions
   readonly suggestions = [
     {
@@ -68,14 +75,26 @@ export class App {
   ];
 
   constructor() {
-    // Scroll to bottom automatically when new messages are added or streaming
+    // Scroll to bottom automatically when new messages are added or streaming, ONLY if we are already at bottom
     effect(() => {
       const messages = this.state.filteredMessages();
       if (messages.length > 0) {
+        const lastMsg = messages[messages.length - 1];
+        const isUserMessage = lastMsg && lastMsg.role === 'user';
+        
         // Run after DOM has updated
-        setTimeout(() => this.scrollToBottom(), 50);
+        setTimeout(() => {
+          if (isUserMessage || untracked(this.isScrollAtBottom)) {
+            this.scrollToBottom();
+          }
+        }, 50);
       }
     });
+  }
+
+  // Helper to check if model is pulled
+  hasModel(modelName: string): boolean {
+    return this.state.models().some(m => m.name === modelName || m.name.split(':')[0] === modelName);
   }
 
   // --- Send Message ---
@@ -97,11 +116,18 @@ export class App {
     if (this.promptArea) {
       this.promptArea.nativeElement.style.height = 'auto';
     }
+
+    // Force scroll down when sending message
+    this.isScrollAtBottom.set(true);
+    setTimeout(() => this.scrollToBottom(), 50);
   }
 
   // --- Edit User Message ---
   onEditMessage(event: { id: string; content: string }): void {
     this.state.editMessageAndRegenerate(event.id, event.content);
+    // Force scroll down on edit message
+    this.isScrollAtBottom.set(true);
+    setTimeout(() => this.scrollToBottom(), 50);
   }
 
   // --- Keyboard & Input Actions ---
@@ -177,8 +203,8 @@ export class App {
   onScroll(): void {
     if (!this.scrollContainer) return;
     const el = this.scrollContainer.nativeElement;
-    // Check if scrolled near bottom (margin of 100px)
-    const isAtBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
+    // Check if scrolled near bottom (generous margin of 150px to prevent race conditions during content updates)
+    const isAtBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 150;
     this.isScrollAtBottom.set(isAtBottom);
   }
 

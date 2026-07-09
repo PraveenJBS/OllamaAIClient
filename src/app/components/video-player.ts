@@ -13,7 +13,7 @@ import { MatIconModule } from '@angular/material/icon';
       <!-- Header / Toolbar -->
       <div class="flex items-center justify-between p-4 bg-zinc-900 border-b border-zinc-800 text-zinc-100 select-none shadow-md">
         <div class="flex items-center gap-2">
-          <mat-icon class="text-indigo-500">video_library</mat-icon>
+          <mat-icon class="text-emerald-500">video_library</mat-icon>
           <span class="text-sm font-semibold truncate">{{ attachment().name }}</span>
         </div>
         <div class="flex items-center gap-3">

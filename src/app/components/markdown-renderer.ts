@@ -74,9 +74,9 @@ interface MarkdownSegment {
                 @for (item of segment.listItems; track $index) {
                   <li class="flex items-start gap-2.5">
                     <button class="mt-0.5 flex items-center justify-center h-4 w-4 rounded border text-xs cursor-default"
-                      [ngClass]="item.checked ? 'border-indigo-600 bg-indigo-50 text-indigo-600' : 'border-zinc-300 bg-white text-zinc-400'">
+                      [ngClass]="item.checked ? 'border-indigo-600 bg-indigo-50 text-emerald-600' : 'border-zinc-300 bg-white text-zinc-400'">
                       @if (item.checked) {
-                        <mat-icon class="scale-50 text-indigo-600">check</mat-icon>
+                        <mat-icon class="scale-50 text-emerald-600">check</mat-icon>
                       }
                     </button>
                     <span [class.line-through]="item.checked" [class.text-zinc-400]="item.checked" class="text-zinc-700"
@@ -100,7 +100,7 @@ interface MarkdownSegment {
           }
 
           @case ('text') {
-            <p class="whitespace-pre-wrap leading-relaxed mb-3 text-zinc-700" [innerHTML]="parseInlineStyles(segment.content)"></p>
+            <p class="whitespace-pre-wrap leading-relaxed mb-1 text-zinc-700" [innerHTML]="parseInlineStyles(segment.content)"></p>
           }
         }
       }
@@ -328,10 +328,10 @@ export class MarkdownRendererComponent {
     escaped = escaped.replace(/\*([^*]+)\*/g, '<em class="italic text-zinc-600">$1</em>');
 
     // Links: [label](url)
-    escaped = escaped.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" class="text-indigo-600 hover:text-indigo-800 underline font-medium cursor-pointer" referrerpolicy="no-referrer">$1</a>');
+    escaped = escaped.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" class="text-emerald-600 hover:text-emerald-800 underline font-medium cursor-pointer" referrerpolicy="no-referrer">$1</a>');
 
     // Autolink URLs: http/https
-    escaped = escaped.replace(/(?<!href=")(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" class="text-indigo-600 hover:text-indigo-800 underline font-medium cursor-pointer" referrerpolicy="no-referrer">$1</a>');
+    escaped = escaped.replace(/(?<!href=")(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" class="text-emerald-600 hover:text-emerald-800 underline font-medium cursor-pointer" referrerpolicy="no-referrer">$1</a>');
 
     return escaped;
   }

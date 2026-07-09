@@ -12,7 +12,7 @@ import { MatIconModule } from '@angular/material/icon';
       <!-- Header -->
       <div class="flex items-center justify-between px-4 py-2 bg-[#2d2d2d] border-b border-white/5 text-zinc-400 text-xs">
         <div class="flex items-center gap-2">
-          <mat-icon class="text-xs text-indigo-400 scale-75">code</mat-icon>
+          <mat-icon class="text-xs text-emerald-400 scale-75">code</mat-icon>
           <span class="font-semibold uppercase tracking-wider text-zinc-300">{{ language() || 'code' }}</span>
         </div>
         <div class="flex items-center gap-3">
@@ -45,7 +45,7 @@ import { MatIconModule } from '@angular/material/icon';
         @if (isJson() && jsonTreeData()) {
           <div class="p-4 overflow-x-auto text-zinc-300 max-h-96">
             <div class="pl-2">
-              <pre class="whitespace-pre-wrap font-mono text-indigo-300 text-xs">{{ jsonTreeData() }}</pre>
+              <pre class="whitespace-pre-wrap font-mono text-emerald-300 text-xs">{{ jsonTreeData() }}</pre>
             </div>
           </div>
         } @else if (isCsv() && csvRows().length > 0) {
