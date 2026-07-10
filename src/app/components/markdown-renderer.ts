@@ -19,7 +19,7 @@ interface MarkdownSegment {
   imports: [CommonModule, CodeViewerComponent, MatIconModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="space-y-3 text-zinc-800 text-sm leading-relaxed max-w-full overflow-hidden select-text">
+    <div class="space-y-3 text-zinc-100 text-sm leading-relaxed max-w-full overflow-hidden select-text">
       @for (segment of segments(); track $index) {
         @switch (segment.type) {
           @case ('code') {
@@ -28,17 +28,17 @@ interface MarkdownSegment {
 
           @case ('header') {
             <div [ngClass]="{
-              'text-2xl font-display font-bold mt-4 mb-2 text-zinc-900 border-b border-zinc-200 pb-1': segment.level === 1,
-              'text-xl font-display font-semibold mt-3 mb-1.5 text-zinc-800': segment.level === 2,
-              'text-lg font-display font-semibold mt-2 mb-1 text-zinc-700': segment.level === 3,
-              'text-base font-semibold mt-2 mb-1 text-zinc-600': (segment.level || 4) > 3
+              'text-2xl font-display font-bold mt-4 mb-2 text-zinc-100 border-b border-zinc-200 pb-1': segment.level === 1,
+              'text-xl font-display font-semibold mt-3 mb-1.5 text-zinc-100': segment.level === 2,
+              'text-lg font-display font-semibold mt-2 mb-1 text-zinc-100': segment.level === 3,
+              'text-base font-semibold mt-2 mb-1 text-zinc-100': (segment.level || 4) > 3
             }">
               {{ segment.content }}
             </div>
           }
 
           @case ('quote') {
-            <blockquote class="border-l-4 border-indigo-600 bg-zinc-100 px-4 py-3 rounded-r-xl italic my-3 text-zinc-600">
+            <blockquote class="border-l-4 border-indigo-600 bg-zinc-100 px-4 py-3 rounded-r-xl italic my-3 text-zinc-100">
               <p [innerHTML]="parseInlineStyles(segment.content)"></p>
             </blockquote>
           }
@@ -50,7 +50,7 @@ interface MarkdownSegment {
                   <thead>
                     <tr class="bg-zinc-50 border-b border-zinc-200">
                       @for (header of segment.tableData.headers; track $index) {
-                        <th class="p-3 font-semibold text-zinc-700 border-r border-zinc-200/50">{{ header }}</th>
+                        <th class="p-3 font-semibold text-zinc-100 border-r border-zinc-200/50">{{ header }}</th>
                       }
                     </tr>
                   </thead>
@@ -58,7 +58,7 @@ interface MarkdownSegment {
                     @for (row of segment.tableData.rows; track $index) {
                       <tr class="hover:bg-zinc-50 border-b border-zinc-200/50">
                         @for (cell of row; track $index) {
-                          <td class="p-3 text-zinc-600 border-r border-zinc-200/20" [innerHTML]="parseInlineStyles(cell)"></td>
+                          <td class="p-3 text-zinc-100 border-r border-zinc-200/20" [innerHTML]="parseInlineStyles(cell)"></td>
                         }
                       </tr>
                     }
@@ -79,19 +79,19 @@ interface MarkdownSegment {
                         <mat-icon class="scale-50 text-emerald-600">check</mat-icon>
                       }
                     </button>
-                    <span [class.line-through]="item.checked" [class.text-zinc-400]="item.checked" class="text-zinc-700"
+                    <span [class.line-through]="item.checked" [class.text-zinc-400]="item.checked" class="text-zinc-100"
                           [innerHTML]="parseInlineStyles(item.text)"></span>
                   </li>
                 }
               </ul>
             } @else if (segment.listType === 'ordered') {
-              <ol class="list-decimal pl-6 space-y-1 my-3 text-zinc-700">
+              <ol class="list-decimal pl-6 space-y-1 my-3 text-zinc-100">
                 @for (item of segment.listItems; track $index) {
                   <li [innerHTML]="parseInlineStyles(item.text)"></li>
                 }
               </ol>
             } @else {
-              <ul class="list-disc pl-6 space-y-1 my-3 text-zinc-700">
+              <ul class="list-disc pl-6 space-y-1 my-3 text-zinc-100">
                 @for (item of segment.listItems; track $index) {
                   <li [innerHTML]="parseInlineStyles(item.text)"></li>
                 }
@@ -100,7 +100,7 @@ interface MarkdownSegment {
           }
 
           @case ('text') {
-            <p class="whitespace-pre-wrap leading-relaxed mb-1 text-zinc-700" [innerHTML]="parseInlineStyles(segment.content)"></p>
+            <p class="whitespace-pre-wrap leading-relaxed mb-1 text-zinc-100" [innerHTML]="parseInlineStyles(segment.content)"></p>
           }
         }
       }
@@ -322,10 +322,10 @@ export class MarkdownRendererComponent {
     escaped = escaped.replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-zinc-100 text-pink-600 font-mono text-xs border border-zinc-200/50">$1</code>');
 
     // Bold: **text**
-    escaped = escaped.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-bold text-zinc-900">$1</strong>');
+    escaped = escaped.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-bold text-zinc-100">$1</strong>');
 
     // Italic: *text*
-    escaped = escaped.replace(/\*([^*]+)\*/g, '<em class="italic text-zinc-600">$1</em>');
+    escaped = escaped.replace(/\*([^*]+)\*/g, '<em class="italic text-zinc-100">$1</em>');
 
     // Links: [label](url)
     escaped = escaped.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" class="text-emerald-600 hover:text-emerald-800 underline font-medium cursor-pointer" referrerpolicy="no-referrer">$1</a>');

@@ -75,7 +75,7 @@ export class App {
     {
       title: 'Analyze SQL query',
       text: 'Explain the runtime complexity of this query and optimize it for indexes:\nSELECT * FROM orders WHERE user_id = 42 ORDER BY created_at DESC;',
-      icon: 'database'
+      icon: 'dataset'
     },
     {
       title: 'Draft landing copy',

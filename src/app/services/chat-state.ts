@@ -29,9 +29,37 @@ export class ChatStateService {
   });
 
   // Models
+  readonly recommendedModels = signal<string[]>(['deepseek-r1:8b', 'qwen2.5-coder:7b', 'qwen2.5vl:7b', 'qwen3:8b']);
   readonly models = signal<OllamaModel[]>([]);
   readonly loadingModels = signal<boolean>(false);
   readonly modelError = signal<string | null>(null);
+
+  // Compute a unified list of options for dropdown lists in both main app and settings
+  readonly dropdownModels = computed(() => {
+    const pulled = this.models();
+    const recommended = this.recommendedModels();
+    const seen = new Set<string>();
+    const options: { name: string; isPulled: boolean; size?: number }[] = [];
+    // 1. Add pulled models
+    for (const m of pulled) {
+      options.push({ name: m.name, isPulled: true, size: m.size });
+      seen.add(m.name);
+      seen.add(m.name.split(':')[0]);
+    }
+    // 2. Add recommended models that are not pulled
+    for (const rec of recommended) {
+      const isPulled = pulled.some(m => 
+        m.name === rec || 
+        m.name.split(':')[0] === rec || 
+        m.name.replace(':latest', '') === rec
+      );
+      if (!isPulled && !seen.has(rec)) {
+        options.push({ name: rec, isPulled: false });
+        seen.add(rec);
+      }
+    }
+    return options;
+  });
 
   // Conversations and Messages
   readonly conversations = signal<ChatConversation[]>([]);
@@ -181,19 +209,21 @@ export class ChatStateService {
       
       // Select model if not set or if current model is not in list (protecting unpulled selections)
       const currentSelected = this.settings().selectedModel;
+      const recommended = this.recommendedModels();
       if (response.models.length > 0) {
         const found = response.models.some(m => m.name === currentSelected || m.model === currentSelected);
-        // Do not overwrite if it is currently set to a valid placeholder name like qwen2.5-coder:7b or deepseek-r1:8b
-        if (!currentSelected || (!found && currentSelected !== 'qwen2.5-coder:7b' && currentSelected !== 'deepseek-r1:8b')) {
-          // Default to deepseek if present, else first model
-          const deepseek = response.models.find(m => m.name.toLowerCase().includes('deepseek'));
-          const nextModel = deepseek ? deepseek.name : response.models[0].name;
+        const isRecommended = recommended.includes(currentSelected);
+        // Do not overwrite if it is currently set to a valid placeholder recommended model
+        if (!currentSelected || (!found && !isRecommended)) {
+          // Default to first recommended model that is present, or first available pulled model
+          const firstAvailableRecommended = recommended.find(rec => response.models.some(m => m.name === rec || m.model === rec));
+          const nextModel = firstAvailableRecommended || response.models[0].name;
           this.updateSettings({ selectedModel: nextModel });
         }
       } else {
-        // If no models pulled yet and nothing selected, default to qwen2.5-coder:7b as a placeholder so they can pull it
-        if (!currentSelected) {
-          this.updateSettings({ selectedModel: 'qwen2.5-coder:7b' });
+        // If no models pulled yet and nothing selected, default to the first recommended model as a placeholder so they can pull it
+        if (!currentSelected && recommended.length > 0) {
+          this.updateSettings({ selectedModel: recommended[0] });
         }
       }
     } catch (err) {

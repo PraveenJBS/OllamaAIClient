@@ -1,5 +1,5 @@
 <!-- Outer viewport container supporting full-screen file drag and drop -->
-<div class="relative h-screen w-screen flex flex-col bg-[#f4f4f5] dark:bg-zinc-950 text-zinc-800 dark:text-zinc-100 overflow-hidden font-sans"
+<div class="relative h-screen w-screen flex flex-col bg-[#f4f4f5] dark:bg-zinc-950 text-zinc-100 dark:text-zinc-100 overflow-hidden font-sans"
      (dragover)="onDragOver($event)"
      (dragenter)="onDragOver($event)"
      (dragleave)="onDragLeave($event)"
@@ -10,7 +10,7 @@
     <div class="absolute inset-0 z-40 bg-indigo-50/90 dark:bg-zinc-900/90 backdrop-blur-xs flex flex-col items-center justify-center p-8 transition-all duration-300 pointer-events-none">
       <div class="border-2 border-dashed border-indigo-500 rounded-3xl p-12 flex flex-col items-center gap-4 max-w-md text-center bg-white dark:bg-zinc-950 shadow-2xl animate-pulse">
         <mat-icon class="text-6xl text-emerald-600 dark:text-emerald-400 h-16 w-16 leading-[64px]">cloud_upload</mat-icon>
-        <h3 class="text-xl font-display font-bold text-zinc-900 dark:text-zinc-50">Drop your attachments here</h3>
+        <h3 class="text-xl font-display font-bold text-zinc-100 dark:text-zinc-50">Drop your attachments here</h3>
         <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
           Accepts multiple files, code snippets, documentation formats, images, audios, and video.
         </p>
@@ -32,7 +32,7 @@
               <span class="font-bold font-mono">{{ state.pullProgress() }}%</span>
             </div>
             <div class="w-full bg-amber-200/50 dark:bg-amber-900/30 rounded-full h-1.5 overflow-hidden">
-              <div class="bg-emerald-600 dark:bg-indigo-400 h-full rounded-full transition-all duration-300" [style.width.%]="state.pullProgress()"></div>
+              <div class="bg-emerald-600 dark:bg-emerald-400 h-full rounded-full transition-all duration-300" [style.width.%]="state.pullProgress()"></div>
             </div>
           </div>
         } @else {
@@ -71,7 +71,7 @@
           </div>
           
           <div class="space-y-2">
-            <h2 class="text-3xl font-display font-bold text-zinc-900 dark:text-zinc-50 tracking-tight">How can I assist you?</h2>
+            <h2 class="text-3xl font-display font-bold text-zinc-100 dark:text-zinc-50 tracking-tight">How can I assist you?</h2>
             <p class="text-xs text-zinc-500 dark:text-zinc-400 max-w-md mx-auto leading-relaxed">
               This local interface communicates securely with your localhost Ollama service. All computation, logs, and files remain offline.
             </p>
@@ -82,10 +82,10 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full text-left pt-4">
           @for (s of suggestions; track $index) {
             <button (click)="applySuggestion(s.text)"
-                    class="p-4 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-850/50 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 rounded-2xl cursor-pointer transition-all hover:shadow-md flex flex-col gap-2 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 group shadow-xs">
+                    class="p-4 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-850/50 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 rounded-2xl cursor-pointer transition-all hover:shadow-md flex flex-col gap-2 text-zinc-100 dark:text-zinc-300 hover:text-zinc-100 dark:hover:text-zinc-100 group shadow-xs">
               <div class="flex items-center gap-2">
                 <mat-icon class="text-xs scale-90 text-emerald-600 dark:text-emerald-400 group-hover:scale-105 transition-transform">{{ s.icon }}</mat-icon>
-                <span class="text-xs font-bold font-display tracking-wide text-zinc-800 dark:text-zinc-200">{{ s.title }}</span>
+                <span class="text-xs font-bold font-display tracking-wide text-zinc-100 dark:text-zinc-200">{{ s.title }}</span>
               </div>
               <p class="text-[11px] text-zinc-500 dark:text-zinc-400 leading-normal line-clamp-2 pr-2">{{ s.text }}</p>
             </button>
@@ -111,7 +111,7 @@
     <!-- Scroll to bottom float indicator -->
     @if (!isScrollAtBottom() && state.filteredMessages().length > 0) {
       <button (click)="scrollToBottom()" 
-              class="fixed bottom-32 right-8 z-30 h-10 w-10 rounded-full bg-emerald-600 hover:bg-indigo-500 text-white flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 cursor-pointer transition-all border border-indigo-400/20">
+              class="fixed bottom-32 right-8 z-30 h-10 w-10 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 cursor-pointer transition-all border border-indigo-400/20">
         <mat-icon>arrow_downward</mat-icon>
       </button>
     }
@@ -185,21 +185,21 @@
         <div class="flex-1 flex items-center p-2.5 pl-4 pr-14 relative">
           <!-- Attachments picker button trigger -->
           <button (click)="triggerFileInput(filePicker)" 
-                  class="p-0 w-6 h-6 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl text-zinc-500 dark:text-zinc-450 hover:text-zinc-800 dark:hover:text-zinc-100 cursor-pointer transition-colors shrink-0 mb-0" 
-                  title="Attach Files / Media">
+                  class="p-0 w-6 h-6 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl text-zinc-500 dark:text-zinc-450 hover:text-zinc-100 dark:hover:text-zinc-100 cursor-pointer transition-colors shrink-0 mb-0" 
+                  title="Attach Files / Media" [disabled]="state.isGenerating()">
             <mat-icon class="scale-95">add</mat-icon>
           </button>
-          <input type="file" #filePicker multiple class="hidden" (change)="onFileSelected($event)">
+          <input type="file" #filePicker multiple class="hidden" (change)="onFileSelected($event)" [disabled]="state.isGenerating()">
 
           <!-- Text Entry field -->
-          <textarea #promptArea rows="1" [ngModel]="promptText()"
+          <textarea #promptArea rows="1" [ngModel]="promptText()" [disabled]="state.isGenerating()"
               (ngModelChange)="promptText.set($event)" (input)="autoResizeTextarea()" (keydown)="onKeyDown($event)"
               [placeholder]="'Ask ' + (state.settings().selectedModel || 'DeepSeek-R1') + ', attach media or write code...'"
-              class="flex-1 bg-transparent border-none text-sm text-zinc-800 dark:text-zinc-100 outline-none resize-none pl-2.5 pr-2 pt-2.5 pb-2 min-h-[40px] max-h-48 leading-relaxed focus:ring-0 placeholder-zinc-400 dark:placeholder-zinc-500">
+              class="flex-1 bg-transparent border-none text-sm text-zinc-100 dark:text-zinc-100 outline-none resize-none pl-2.5 pr-2 pt-2.5 pb-2 min-h-[40px] max-h-48 leading-relaxed focus:ring-0 placeholder-zinc-400 dark:placeholder-zinc-500">
           </textarea>
 
           <!-- Voice / Mic record button -->
-          <button (click)="toggleVoiceRecording()" 
+          <button (click)="toggleVoiceRecording()" [disabled]="state.isGenerating()"
                   class="p-0 w-6 h-6 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl text-zinc-500 dark:text-zinc-450 hover:text-zinc-850 dark:hover:text-zinc-100 cursor-pointer transition-colors shrink-0 mb-0" 
                   [class.text-red-500]="state.isRecording()"
                   [title]="state.isRecording() ? 'Stop Recording' : 'Record Microphone Audio'">
@@ -208,8 +208,8 @@
 
           <!-- Send / Stop generating action trigger button -->
           <div class="absolute right-3.5 bottom-3.5 shrink-0">
-            <button (click)="handleSend()" 
-                    [ngClass]="state.isGenerating() ? 'bg-red-500 hover:bg-red-600 shadow-xs' : 'bg-emerald-600 hover:bg-indigo-500 shadow-xs'"
+            <button (click)="handleSend()" [disabled]="state.isGenerating()"
+                    [ngClass]="state.isGenerating() ? 'bg-red-500 hover:bg-red-600 shadow-xs' : 'bg-emerald-600 hover:bg-emerald-500 shadow-xs'"
                     class="h-8 w-8 rounded-xl flex items-center justify-center text-white cursor-pointer transition-all scale-95 hover:scale-100 active:scale-95">
               <mat-icon class="text-sm scale-90">{{ state.isGenerating() ? 'stop' : 'arrow_upward' }}</mat-icon>
             </button>
@@ -252,7 +252,7 @@
   <!-- Floating Toggle Sidebar Button -->
   @if (!sidebarOpen()) {
     <button (click)="sidebarOpen.set(!sidebarOpen())" 
-            class="fixed left-2 top-1/2 -translate-y-1/2 z-40 p-1 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border border-zinc-200/80 dark:border-zinc-800/80 rounded-full shadow-lg hover:shadow-xl hover:bg-zinc-50 dark:hover:bg-zinc-850 text-zinc-650 dark:text-zinc-350 cursor-pointer transition-all flex items-center justify-center focus:outline-none focus:ring-1 focus:ring-indigo-500 animate-fadeIn"
+            class="fixed left-2 top-1/2 -translate-y-1/2 z-40 p-1 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border border-zinc-200/80 dark:border-zinc-800/80 rounded-full shadow-lg hover:shadow-xl hover:bg-zinc-50 dark:hover:bg-zinc-850 text-zinc-650 dark:text-zinc-350 cursor-pointer transition-all flex items-center justify-center focus:outline-none focus:ring-1 focus:ring-emerald-500 animate-fadeIn"
             title="Toggle Chat History & Settings">
       <mat-icon class="text-sm scale-95">chevron_right</mat-icon>
     </button>
@@ -277,7 +277,7 @@
     <!-- Sidebar Header -->
     <div class="flex items-center justify-between w-full pb-3 border-b border-zinc-200/60 dark:border-zinc-800/60 select-none">
       <div class="flex items-center gap-1.5">
-        <div class="h-6 w-6 rounded-md bg-indigo-600 flex items-center justify-center shadow-md shadow-indigo-600/15">
+        <div class="h-6 w-6 rounded-md bg-emerald-600 flex items-center justify-center shadow-md shadow-emerald-600/15">
           <mat-icon class="text-xs scale-90 text-white">bubble_chart</mat-icon>
         </div>
         <span class="font-display font-bold tracking-tight text-xs text-zinc-850 dark:text-zinc-200">
@@ -319,22 +319,16 @@
       <span class="text-[10px] font-medium text-zinc-400 dark:text-zinc-500 select-none flex items-center gap-1">
         <mat-icon class="text-[11px] h-3.5 w-3.5 leading-3.5 text-indigo-650 dark:text-indigo-400">smart_toy</mat-icon> Selected Model:
       </span>
-      <div class="relative flex items-center bg-zinc-150 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-750 rounded-lg px-2 py-1 text-[11px] text-zinc-700 dark:text-zinc-300 font-medium hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors shadow-xs w-full">
+      <div class="relative flex items-center bg-zinc-150 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-750 rounded-lg px-2 py-1 text-[11px] text-zinc-100 dark:text-zinc-300 font-medium hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors shadow-xs w-full">
         <select [value]="state.settings().selectedModel" 
                 (change)="changeModel($event)" 
-                class="bg-transparent outline-none pr-5 cursor-pointer text-zinc-800 dark:text-zinc-200 font-sans border-none w-full truncate font-medium">
-          @for (model of state.models(); track model.digest) {
-            <option [value]="model.name" class="bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-100">{{ model.name }}</option>
+                class="bg-transparent outline-none pr-5 cursor-pointer text-zinc-100 dark:text-zinc-200 font-sans border-none w-full truncate font-medium">
+          @for (modelOption of state.dropdownModels(); track modelOption.name) {
+            <option [value]="modelOption.name" class="bg-white dark:bg-zinc-900 text-zinc-850 dark:text-zinc-100 font-medium">
+              {{ modelOption.name }}{{ modelOption.isPulled ? '' : ' (Pull Required)' }}
+            </option>
           }
-          <!-- Always include qwen2.5-coder:7b if not present in state.models() -->
-          @if (!hasModel('qwen2.5-coder:7b')) {
-            <option value="qwen2.5-coder:7b" class="bg-white dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400">qwen2.5-coder:7b (Pull Required)</option>
-          }
-          <!-- Always include deepseek-r1:8b if not present in state.models() -->
-          @if (!hasModel('deepseek-r1:8b')) {
-            <option value="deepseek-r1:8b" class="bg-white dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400">deepseek-r1:8b (Pull Required)</option>
-          }
-          @if (state.models().length === 0 && hasModel('qwen2.5-coder:7b') && hasModel('deepseek-r1:8b')) {
+          @if (state.dropdownModels().length === 0) {
             <option value="" class="bg-white dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400">Loading models...</option>
           }
         </select>
@@ -372,14 +366,14 @@
               <!-- Indicator dot -->
               <div class="rounded-full shrink-0"
                    [ngClass]="state.activeConversationId() === conv.id ? 
-                     'w-2 h-2 bg-indigo-600 dark:bg-indigo-400 shadow-sm shadow-indigo-600/30' : 
+                     'w-2 h-2 bg-emerald-600 dark:bg-emerald-400 shadow-sm shadow-emerald-600/30' : 
                      'w-1.5 h-1.5 bg-zinc-350 dark:bg-zinc-700'">
               </div>
 
               <!-- Title of Chat -->
               <span class="text-xs font-sans font-medium text-zinc-650 dark:text-zinc-300 truncate transition-all duration-200"
                     [class.text-emerald-600]="state.activeConversationId() === conv.id"
-                    [class.dark:text-indigo-400]="state.activeConversationId() === conv.id"
+                    [class.dark:text-emerald-400]="state.activeConversationId() === conv.id"
                     [class.font-semibold]="state.activeConversationId() === conv.id">
                 {{ conv.title || 'Untitled Conversation' }}
               </span>

@@ -108,8 +108,8 @@ html.light .text-zinc-350 {
 }
 
 html.light .text-zinc-500,
-html.light .text-zinc-600 {
-  color: #71717a !important;
+html.light .text-zinc-100 {
+  color: #000000 !important;
 }
 
 /* Legible theme accents */

@@ -13,7 +13,7 @@ import { Clipboard } from '@angular/cdk/clipboard';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="group flex gap-4 p-2 rounded-2xl transition-all duration-300 relative"
-         [ngClass]="message().role === 'user' ? 'bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs' : 'bg-zinc-100/30 dark:bg-zinc-900/40 border border-zinc-200/60 dark:border-zinc-800/60 shadow-xs'">
+         [ngClass]="message().role === 'user' ? 'bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs' : ''">
       <!-- Message Content Area -->
       <div class="flex-1 min-w-0 space-y-3">
         <!-- Message Info Header -->
@@ -73,13 +73,13 @@ import { Clipboard } from '@angular/cdk/clipboard';
         <!-- Render Content / Editing Area -->
         @if (isEditing()) {
           <div class="space-y-2.5">
-            <textarea #editArea class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-1 focus:ring-indigo-500/20 rounded-xl p-3.5 text-zinc-800 dark:text-zinc-100 text-sm outline-none resize-y min-h-[80px]"
+            <textarea #editArea class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-1 focus:ring-indigo-500/20 rounded-xl p-3.5 text-zinc-100 dark:text-zinc-100 text-sm outline-none resize-y min-h-[80px]"
                       [value]="message().content"></textarea>
             <div class="flex items-center gap-2 justify-end">
-              <button (click)="toggleEditing()" class="px-3 py-1.5 border border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg text-xs font-semibold cursor-pointer transition-colors">
+              <button (click)="toggleEditing()" class="px-3 py-1.5 border border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 hover:text-zinc-100 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg text-xs font-semibold cursor-pointer transition-colors">
                 Cancel
               </button>
-              <button (click)="saveEdit(editArea.value)" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-semibold cursor-pointer transition-colors shadow-sm">
+              <button (click)="saveEdit(editArea.value)" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold cursor-pointer transition-colors shadow-sm">
                 Save & Regenerate
               </button>
             </div>
@@ -87,13 +87,13 @@ import { Clipboard } from '@angular/cdk/clipboard';
         } @else {
           <!-- Message markdown response -->
           @if (message().content) {
-            <app-markdown-renderer [content]="message().content" class="text-zinc-800 dark:text-zinc-200 text-sm leading-relaxed block"></app-markdown-renderer>
+            <app-markdown-renderer [content]="message().content" class="text-zinc-100 dark:text-zinc-200 text-sm leading-relaxed block"></app-markdown-renderer>
           } @else if (message().status === 'sending') {
             <!-- Typing / Streaming pulse indicator -->
-            <div class="flex items-center gap-1.5 py-2">
-              <div class="h-2 w-2 rounded-full bg-indigo-400 animate-bounce" style="animation-delay: 0ms"></div>
-              <div class="h-2 w-2 rounded-full bg-indigo-400 animate-bounce" style="animation-delay: 150ms"></div>
-              <div class="h-2 w-2 rounded-full bg-indigo-400 animate-bounce" style="animation-delay: 300ms"></div>
+            <div class="flex items-center gap-1 py-2.5 px-2 w-fit border border-emerald-400 rounded-[20px]">
+              <div class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-bounce" style="animation-delay: 0ms"></div>
+              <div class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-bounce" style="animation-delay: 150ms"></div>
+              <div class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-bounce" style="animation-delay: 300ms"></div>
             </div>
           }
 

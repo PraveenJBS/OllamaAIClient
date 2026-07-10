@@ -23,9 +23,9 @@ import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angula
         <div class="flex items-center justify-between px-6 py-4 bg-zinc-50 dark:bg-zinc-950 border-b border-zinc-200 dark:border-zinc-800/60">
           <div class="flex items-center gap-2">
             <mat-icon class="text-emerald-600 dark:text-emerald-400">settings</mat-icon>
-            <h2 class="text-lg font-display font-bold text-zinc-900 dark:text-zinc-50 tracking-tight">Ollama Configuration & Settings</h2>
+            <h2 class="text-lg font-display font-bold text-zinc-100 dark:text-zinc-50 tracking-tight">Ollama Configuration & Settings</h2>
           </div>
-          <button (click)="closeOverlay.emit()" class="text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-100 p-1 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg cursor-pointer transition-colors">
+          <button (click)="closeOverlay.emit()" class="text-zinc-400 hover:text-zinc-100 dark:hover:text-zinc-100 p-1 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg cursor-pointer transition-colors">
             <mat-icon>close</mat-icon>
           </button>
         </div>
@@ -55,7 +55,7 @@ import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angula
                 <label for="ollamaUrl" class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">Ollama Server Endpoint</label>
                 <div class="relative">
                   <input id="ollamaUrl" type="text" formControlName="ollamaUrl" 
-                         class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-1 focus:ring-indigo-500/20 rounded-xl px-3 py-2.5 text-sm text-zinc-800 dark:text-zinc-100 outline-none transition-all font-mono" />
+                         class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-1 focus:ring-indigo-500/20 rounded-xl px-3 py-2.5 text-sm text-zinc-100 dark:text-zinc-100 outline-none transition-all font-mono" />
                   <button type="button" (click)="state.fetchModels()" title="Refresh connection"
                           class="absolute right-2.5 top-2 text-zinc-400 hover:text-emerald-600 dark:hover:text-emerald-400 cursor-pointer p-0.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded">
                     <mat-icon class="scale-90">refresh</mat-icon>
@@ -66,17 +66,19 @@ import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angula
               <div>
                 <label for="selectedModel" class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">Default Active Model</label>
                 <select id="selectedModel" formControlName="selectedModel" 
-                        class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-1 focus:ring-indigo-500/20 rounded-xl px-3 py-2.5 text-sm text-zinc-800 dark:text-zinc-200 outline-none transition-all font-sans">
-                  @for (model of state.models(); track model.digest) {
-                    <option [value]="model.name" class="bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-100">{{ model.name }} ({{ (model.size / 1024 / 1024 / 1024).toFixed(2) }} GB)</option>
+                        class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-1 focus:ring-indigo-500/20 rounded-xl px-3 py-2.5 text-sm text-zinc-100 dark:text-zinc-200 outline-none transition-all font-sans">
+                  @for (modelOption of state.dropdownModels(); track modelOption.name) {
+                    <option [value]="modelOption.name" 
+                            [class]="modelOption.isPulled ? 'bg-white dark:bg-zinc-900 text-zinc-100 dark:text-zinc-100 font-medium' : 'bg-white dark:bg-zinc-900 text-zinc-400 dark:text-zinc-500'">
+                      {{ modelOption.name }}
+                      @if (modelOption.isPulled && modelOption.size) {
+                        ({{ (modelOption.size / 1024 / 1024 / 1024).toFixed(2) }} GB)
+                      } @else if (!modelOption.isPulled) {
+                        (Pull Required)
+                      }
+                    </option>
                   }
-                  @if (!hasModel('qwen2.5-coder:7b')) {
-                    <option value="qwen2.5-coder:7b" class="bg-white dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400">qwen2.5-coder:7b (Pull Required)</option>
-                  }
-                  @if (!hasModel('deepseek-r1:8b')) {
-                    <option value="deepseek-r1:8b" class="bg-white dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400">deepseek-r1:8b (Pull Required)</option>
-                  }
-                  @if (state.models().length === 0 && hasModel('qwen2.5-coder:7b') && hasModel('deepseek-r1:8b')) {
+                  @if (state.dropdownModels().length === 0) {
                     <option value="" class="bg-white dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400">No models available</option>
                   }
                 </select>
@@ -95,7 +97,7 @@ import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angula
                     <span class="font-mono text-emerald-600 dark:text-emerald-400 font-bold">{{ settingsForm.get('temperature')?.value }}</span>
                   </div>
                   <input type="range" formControlName="temperature" min="0" max="2" step="0.1" 
-                         class="w-full accent-indigo-600 dark:accent-indigo-400 bg-zinc-100 dark:bg-zinc-850 h-1.5 rounded-lg cursor-pointer" />
+                         class="w-full accent-emerald-600 dark:accent-emerald-400 bg-zinc-100 dark:bg-zinc-850 h-1.5 rounded-lg cursor-pointer" />
                 </div>
 
                 <!-- Top P -->
@@ -105,7 +107,7 @@ import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angula
                     <span class="font-mono text-emerald-600 dark:text-emerald-400 font-bold">{{ settingsForm.get('topP')?.value }}</span>
                   </div>
                   <input type="range" formControlName="topP" min="0" max="1" step="0.05" 
-                         class="w-full accent-indigo-600 dark:accent-indigo-400 bg-zinc-100 dark:bg-zinc-850 h-1.5 rounded-lg cursor-pointer" />
+                         class="w-full accent-emerald-600 dark:accent-emerald-400 bg-zinc-100 dark:bg-zinc-850 h-1.5 rounded-lg cursor-pointer" />
                 </div>
 
                 <!-- Top K -->
@@ -115,28 +117,28 @@ import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angula
                     <span class="font-mono text-emerald-600 dark:text-emerald-400 font-bold">{{ settingsForm.get('topK')?.value }}</span>
                   </div>
                   <input type="range" formControlName="topK" min="1" max="100" step="1" 
-                         class="w-full accent-indigo-600 dark:accent-indigo-400 bg-zinc-100 dark:bg-zinc-850 h-1.5 rounded-lg cursor-pointer" />
+                         class="w-full accent-emerald-600 dark:accent-emerald-400 bg-zinc-100 dark:bg-zinc-850 h-1.5 rounded-lg cursor-pointer" />
                 </div>
 
                 <!-- Keep Alive -->
                 <div>
                   <label for="keepAlive" class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">Keep Alive Duration</label>
                   <input id="keepAlive" type="text" formControlName="keepAlive" placeholder="e.g. 5m, 10m, -1"
-                         class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-1 focus:ring-indigo-500/20 rounded-xl px-3 py-2 text-sm text-zinc-800 dark:text-zinc-100 outline-none transition-all font-mono" />
+                         class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-1 focus:ring-indigo-500/20 rounded-xl px-3 py-2 text-sm text-zinc-100 dark:text-zinc-100 outline-none transition-all font-mono" />
                 </div>
 
                 <!-- Max Tokens -->
                 <div>
                   <label for="maxTokens" class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">Max Tokens Output</label>
                   <input id="maxTokens" type="number" formControlName="maxTokens" 
-                         class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-1 focus:ring-indigo-500/20 rounded-xl px-3 py-2 text-sm text-zinc-800 dark:text-zinc-100 outline-none transition-all font-mono" />
+                         class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-1 focus:ring-indigo-500/20 rounded-xl px-3 py-2 text-sm text-zinc-100 dark:text-zinc-100 outline-none transition-all font-mono" />
                 </div>
 
                 <!-- Context Length -->
                 <div>
                   <label for="contextLength" class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">Context Length (Window)</label>
                   <input id="contextLength" type="number" formControlName="contextLength" 
-                         class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-1 focus:ring-indigo-500/20 rounded-xl px-3 py-2 text-sm text-zinc-800 dark:text-zinc-100 outline-none transition-all font-mono" />
+                         class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-1 focus:ring-indigo-500/20 rounded-xl px-3 py-2 text-sm text-zinc-100 dark:text-zinc-100 outline-none transition-all font-mono" />
                 </div>
               </div>
             </div>
@@ -150,7 +152,7 @@ import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angula
                   @for (t of ['light', 'dark', 'system']; track t) {
                     <button type="button" (click)="setTheme(t)"
                             class="py-1.5 px-3 rounded-lg text-xs font-medium capitalize transition-all cursor-pointer"
-                            [ngClass]="settingsForm.get('theme')?.value === t ? 'bg-white dark:bg-zinc-800 text-emerald-600 dark:text-emerald-400 border border-zinc-200 dark:border-zinc-700 shadow-xs' : 'text-zinc-500 dark:text-zinc-400 border border-transparent hover:text-zinc-800 dark:hover:text-zinc-200'">
+                            [ngClass]="settingsForm.get('theme')?.value === t ? 'bg-white dark:bg-zinc-800 text-emerald-600 dark:text-emerald-400 border border-zinc-200 dark:border-zinc-700 shadow-xs' : 'text-zinc-500 dark:text-zinc-400 border border-transparent hover:text-zinc-100 dark:hover:text-zinc-200'">
                       {{ t }}
                     </button>
                   }
@@ -160,12 +162,12 @@ import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angula
               <!-- Stream mode -->
               <div class="flex items-center justify-between bg-zinc-50 dark:bg-zinc-950/50 p-3 border border-zinc-200 dark:border-zinc-800 rounded-xl mt-4">
                 <div>
-                  <span class="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block">Stream Responses</span>
+                  <span class="text-xs font-semibold text-zinc-100 dark:text-zinc-300 block">Stream Responses</span>
                   <span class="text-[10px] text-zinc-400 dark:text-zinc-500">Enable text generation typing-effect</span>
                 </div>
                 <button type="button" (click)="toggleStream()"
                         class="w-12 h-6 rounded-full p-1 transition-colors duration-200 cursor-pointer outline-none"
-                        [ngClass]="settingsForm.get('streamMode')?.value ? 'bg-emerald-600 dark:bg-indigo-500' : 'bg-zinc-200 dark:bg-zinc-800'">
+                        [ngClass]="settingsForm.get('streamMode')?.value ? 'bg-emerald-600 dark:bg-emerald-500' : 'bg-zinc-200 dark:bg-zinc-800'">
                   <div class="w-4 h-4 rounded-full bg-white transition-transform duration-200"
                        [ngClass]="settingsForm.get('streamMode')?.value ? 'translate-x-6' : 'translate-x-0'"></div>
                 </button>
@@ -174,11 +176,11 @@ import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angula
 
             <div class="pt-2 flex justify-end gap-3 border-t border-zinc-200 dark:border-zinc-800 pt-5">
               <button type="button" (click)="closeOverlay.emit()" 
-                      class="px-4 py-2 border border-zinc-200 dark:border-zinc-800 rounded-xl text-xs font-semibold text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-850 transition-colors cursor-pointer">
+                      class="px-4 py-2 border border-zinc-200 dark:border-zinc-800 rounded-xl text-xs font-semibold text-zinc-500 dark:text-zinc-400 hover:text-zinc-100 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-850 transition-colors cursor-pointer">
                 Cancel
               </button>
               <button type="submit" 
-                      class="px-5 py-2 bg-emerald-600 hover:bg-indigo-500 dark:bg-indigo-650 dark:hover:bg-emerald-600 rounded-xl text-xs font-semibold text-white shadow-xs transition-all cursor-pointer">
+                      class="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 dark:bg-indigo-650 dark:hover:bg-emerald-600 rounded-xl text-xs font-semibold text-white shadow-xs transition-all cursor-pointer">
                 Save & Apply Settings
               </button>
             </div>
@@ -196,10 +198,10 @@ import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angula
             @if (!state.isPullingModel()) {
               <div class="flex gap-2">
                 <input id="pullInput" type="text" #pullInput placeholder="e.g. qwen2.5-coder:7b"
-                       class="flex-1 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-1 focus:ring-indigo-500/20 rounded-xl px-3 py-2 text-xs text-zinc-800 dark:text-zinc-100 outline-none font-mono" />
+                       class="flex-1 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-1 focus:ring-indigo-500/20 rounded-xl px-3 py-2 text-xs text-zinc-100 dark:text-zinc-100 outline-none font-mono" />
                 <button type="button" (click)="pullModel(pullInput.value); pullInput.value = ''"
-                        class="px-4 py-2 bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-850 rounded-xl text-xs font-semibold text-zinc-700 dark:text-zinc-300 cursor-pointer transition-colors flex items-center gap-1">
-                  <mat-icon class="scale-75 text-zinc-600 dark:text-zinc-450">cloud_download</mat-icon>
+                        class="px-4 py-2 bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-850 rounded-xl text-xs font-semibold text-zinc-100 dark:text-zinc-300 cursor-pointer transition-colors flex items-center gap-1">
+                  <mat-icon class="scale-75 text-zinc-100 dark:text-zinc-450">cloud_download</mat-icon>
                   Pull Model
                 </button>
               </div>
@@ -210,12 +212,12 @@ import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angula
                     <mat-icon class="animate-spin text-xs">sync</mat-icon>
                     <span class="font-mono font-medium">{{ state.pullStatus() }}</span>
                   </div>
-                  <span class="font-mono font-bold text-zinc-600 dark:text-zinc-400">{{ state.pullProgress() }}%</span>
+                  <span class="font-mono font-bold text-zinc-100 dark:text-zinc-400">{{ state.pullProgress() }}%</span>
                 </div>
                 
                 <!-- Progress bar container -->
                 <div class="w-full bg-zinc-200 dark:bg-zinc-800 rounded-full h-2 overflow-hidden border border-zinc-200 dark:border-zinc-750">
-                  <div class="bg-emerald-600 dark:bg-indigo-400 h-full rounded-full transition-all duration-300"
+                  <div class="bg-emerald-600 dark:bg-emerald-400 h-full rounded-full transition-all duration-300"
                        [style.width.%]="state.pullProgress()"></div>
                 </div>
 

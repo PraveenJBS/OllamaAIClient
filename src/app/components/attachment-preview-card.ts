@@ -35,7 +35,7 @@ import { MatIconModule } from '@angular/material/icon';
 
       <!-- File Meta & Content details -->
       <div class="flex-1 min-w-0">
-        <span class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 truncate pr-3">{{ attachment().name }}</span>
+        <span class="block text-xs font-semibold text-zinc-100 dark:text-zinc-300 truncate pr-3">{{ attachment().name }}</span>
         <div class="flex items-center gap-2 mt-0.5">
           <span class="text-[10px] font-mono text-zinc-400 dark:text-zinc-500">{{ formatSize(attachment().size) }}</span>
           @if (attachment().type === 'code') {

@@ -73,7 +73,7 @@ import { MatIconModule } from '@angular/material/icon';
           <!-- Standard Code with Line Numbers -->
           <div class="flex max-h-120 overflow-auto" [class.whitespace-pre-wrap]="wordWrap()" [class.whitespace-pre]="!wordWrap()">
             <!-- Line Numbers -->
-            <div class="select-none text-right px-3 py-3 bg-[#151515] text-zinc-600 border-r border-zinc-800/50 text-xs min-w-[3rem]">
+            <div class="select-none text-right px-3 py-3 bg-[#151515] text-zinc-100 border-r border-zinc-800/50 text-xs min-w-[3rem]">
               @for (line of lines(); track $index) {
                 <div class="h-5 leading-5">{{ $index + 1 }}</div>
               }
