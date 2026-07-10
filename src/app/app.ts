@@ -37,6 +37,7 @@ export class App {
   readonly promptText = signal<string>('');
   readonly showSettings = signal<boolean>(false);
   readonly showSearch = signal<boolean>(false);
+  readonly sidebarOpen = signal<boolean>(false);
   readonly isScrollAtBottom = signal<boolean>(true);
   
   // Selected attachment previews
@@ -242,14 +243,21 @@ export class App {
 
   // --- Conversation Selectors & Creation ---
   createNewChat(): void {
-    this.state.createNewConversation();
+    const emptyConv = this.state.conversations().find(c => c.messages.length === 0);
+    if (emptyConv) {
+      this.state.activeConversationId.set(emptyConv.id);
+    } else {
+      this.state.createNewConversation();
+    }
     this.isScrollAtBottom.set(true);
+    this.sidebarOpen.set(false);
     setTimeout(() => this.scrollToBottom(), 50);
   }
 
   selectConversation(id: string): void {
     this.state.activeConversationId.set(id);
     this.isScrollAtBottom.set(true);
+    this.sidebarOpen.set(false);
     // Smooth scroll to bottom after layout updates
     setTimeout(() => {
       this.scrollToBottom();

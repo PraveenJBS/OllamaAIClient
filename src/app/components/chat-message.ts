@@ -12,28 +12,13 @@ import { Clipboard } from '@angular/cdk/clipboard';
   imports: [CommonModule, MarkdownRendererComponent, AttachmentPreviewCardComponent, MatIconModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="group flex gap-4 p-2 rounded-2xl transition-all duration-300"
+    <div class="group flex gap-4 p-2 rounded-2xl transition-all duration-300 relative"
          [ngClass]="message().role === 'user' ? 'bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs' : 'bg-zinc-100/30 dark:bg-zinc-900/40 border border-zinc-200/60 dark:border-zinc-800/60 shadow-xs'">
-      <!-- Avatar -->
-      <div class="h-9 w-9 rounded-full flex items-center justify-center shrink-0 select-none font-sans font-bold text-xs"
-           [ngClass]="message().role === 'user' ? 'bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300' : 'bg-emerald-600 text-white text-[10px]'">
-        @if (message().role === 'user') {
-          <mat-icon class="scale-90 text-zinc-600 dark:text-zinc-400">person</mat-icon>
-        } @else {
-          <!-- DeepSeek customized logo letter -->
-          <span class="tracking-tighter font-semibold">DS</span>
-        }
-      </div>
-
       <!-- Message Content Area -->
       <div class="flex-1 min-w-0 space-y-3">
         <!-- Message Info Header -->
-        <div class="flex items-center justify-between text-xs select-none mb-0">
+        <div class="flex items-center justify-between text-xs select-none mb-0 absolute -bottom-[30px] right-1">
           <div class="flex items-center gap-2">
-            <span class="font-display font-bold tracking-tight text-zinc-700 dark:text-zinc-300" [ngClass]="message().role === 'user' ? 'text-zinc-700 dark:text-zinc-350' : 'text-emerald-600 dark:text-emerald-400'">
-              {{ message().role === 'user' ? 'You' : 'DeepSeek AI' }}
-            </span>
-            <span class="text-[10px] text-zinc-400 dark:text-zinc-500 font-mono">{{ message().timestamp | date:'shortTime' }}</span>
             @if (message().isPinned) {
               <span class="flex items-center gap-0.5 text-[10px] text-amber-600 bg-amber-50 dark:bg-amber-950/20 px-1.5 py-0.2 border border-amber-200/50 dark:border-amber-900/40 rounded-full font-semibold">
                 <mat-icon class="text-xs scale-50">push_pin</mat-icon> Pin
@@ -82,6 +67,7 @@ import { Clipboard } from '@angular/cdk/clipboard';
               <mat-icon class="text-sm scale-75">delete_outline</mat-icon>
             </button>
           </div>
+          <span class="text-[10px] text-zinc-400 dark:text-zinc-500 font-mono">{{ message().timestamp | date:'shortTime' }}</span>
         </div>
 
         <!-- Render Content / Editing Area -->

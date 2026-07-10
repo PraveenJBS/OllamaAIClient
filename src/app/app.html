@@ -18,66 +18,7 @@
     </div>
   }
 
-  <!-- Floating Navigation Toolbar -->
-  <header class="flex items-center justify-between px-6 py-3 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md border-b border-zinc-200/80 dark:border-zinc-800/80 select-none z-20 shrink-0 shadow-xs">
-    <div class="flex items-center gap-3">
-      <!-- Title Logo badge -->
-      <div class="h-8 w-8 rounded-lg bg-emerald-600 flex items-center justify-center shadow-lg shadow-indigo-600/10">
-        <mat-icon class="text-sm scale-95 text-white">bubble_chart</mat-icon>
-      </div>
-      <div class="flex flex-col">
-        <h1 class="text-sm font-display font-bold tracking-tight text-zinc-900 dark:text-zinc-50 leading-tight">Ollama Client</h1>
-        <span class="text-[10px] text-zinc-500 dark:text-zinc-450 font-mono flex items-center gap-1.5">
-          <span class="relative flex h-1.5 w-1.5">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
-          </span>
-          DeepSeek-R1 Engine
-        </span>
-      </div>
-    </div>
 
-    <!-- Active Mid Toolbar: Search -->
-    <div class="flex items-center gap-3">
-      <!-- Quick Search input field -->
-      <div class="relative flex items-center" [class.w-48]="showSearch()" [class.w-8]="!showSearch()">
-        @if (showSearch()) {
-          <input type="text" 
-                 placeholder="Search in chat..." 
-                 [ngModel]="state.searchQuery()"
-                 (ngModelChange)="state.searchQuery.set($event)"
-                 class="w-48 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl pl-8 pr-3 py-1.5 text-xs text-zinc-800 dark:text-zinc-200 outline-none transition-all duration-300 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/10" />
-          <button (click)="showSearch.set(false); state.searchQuery.set('')" class="absolute right-2 text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-100 cursor-pointer p-0.5">
-            <mat-icon class="text-[14px] leading-[14px]">close</mat-icon>
-          </button>
-        }
-        <button (click)="showSearch.set(true)" 
-                class="p-2 hover:bg-zinc-100 dark:hover:bg-zinc-900 rounded-xl text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-100 cursor-pointer transition-colors"
-                [class.absolute]="showSearch()" [class.left-1.5]="showSearch()" [class.text-emerald-600]="showSearch()" [class.dark:text-emerald-400]="showSearch()">
-          <mat-icon class="text-sm scale-90">search</mat-icon>
-        </button>
-      </div>
-    </div>
-
-    <!-- Right Controls: Settings and Wipe -->
-    <div class="flex items-center gap-2">
-      <button (click)="createNewChat()" 
-              class="p-2 hover:bg-indigo-50 dark:hover:bg-indigo-950/20 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-xl text-zinc-500 dark:text-zinc-400 cursor-pointer transition-colors" 
-              title="Start New Chat Session">
-        <mat-icon class="text-sm scale-90">add_comment</mat-icon>
-      </button>
-      <button (click)="state.clearAllConversations()" 
-              class="p-2 hover:bg-red-50 dark:hover:bg-red-950/20 hover:text-red-600 rounded-xl text-zinc-500 dark:text-zinc-400 cursor-pointer transition-all" 
-              title="Clear Conversation Logs">
-        <mat-icon class="text-sm scale-90">delete_sweep</mat-icon>
-      </button>
-      <button (click)="showSettings.set(true)" 
-              class="p-2 hover:bg-zinc-100 dark:hover:bg-zinc-900 rounded-xl text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-100 cursor-pointer transition-colors" 
-              title="Open Settings Dialog">
-        <mat-icon class="text-sm scale-90">settings</mat-icon>
-      </button>
-    </div>
-  </header>
 
   <!-- Interactive Model Pulling Helper Banner -->
   @if (!isCurrentModelPulled() && state.settings().selectedModel) {
@@ -195,44 +136,7 @@
       <!-- Bottom Glassmorphism Input Shell -->
       <div class="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-xl flex flex-col overflow-hidden group focus-within:border-indigo-500 dark:focus-within:border-indigo-400 focus-within:ring-1 focus-within:ring-indigo-500/10 dark:focus-within:ring-indigo-400/10 transition-all">
         
-        <!-- Input shell model selector bar / helper bar -->
-        <div class="flex items-center justify-between px-4 py-2 border-b border-zinc-100 dark:border-zinc-800/60 bg-zinc-50/50 dark:bg-zinc-950/30 text-xs">
-          <div class="flex items-center gap-2">
-            <span class="text-[11px] font-medium text-zinc-400 dark:text-zinc-550 select-none flex items-center gap-1">
-              <mat-icon class="text-xs scale-75 text-emerald-650 dark:text-emerald-400">smart_toy</mat-icon> Model:
-            </span>
-            <!-- Quick Model Selector Dropdown -->
-            <div class="relative flex items-center bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-750 rounded-lg px-2 py-0.5 text-[11px] text-zinc-700 dark:text-zinc-300 font-medium hover:bg-zinc-150 dark:hover:bg-zinc-700 transition-colors shadow-xs">
-              <select [value]="state.settings().selectedModel" 
-                      (change)="changeModel($event)" 
-                      class="bg-transparent outline-none pr-5 cursor-pointer text-zinc-800 dark:text-zinc-200 font-sans border-none max-w-[150px] truncate font-medium">
-                @for (model of state.models(); track model.digest) {
-                  <option [value]="model.name" class="bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-100">{{ model.name }}</option>
-                }
-                <!-- Always include qwen2.5-coder:7b if not present in state.models() -->
-                @if (!hasModel('qwen2.5-coder:7b')) {
-                  <option value="qwen2.5-coder:7b" class="bg-white dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400">qwen2.5-coder:7b (Pull Required)</option>
-                }
-                <!-- Always include deepseek-r1:8b if not present in state.models() -->
-                @if (!hasModel('deepseek-r1:8b')) {
-                  <option value="deepseek-r1:8b" class="bg-white dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400">deepseek-r1:8b (Pull Required)</option>
-                }
-                @if (state.models().length === 0 && hasModel('qwen2.5-coder:7b') && hasModel('deepseek-r1:8b')) {
-                  <option value="" class="bg-white dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400">Loading models...</option>
-                }
-              </select>
-            </div>
 
-            <!-- Vision Support Warning badge -->
-            @if (hasImageAttachment() && !isCurrentModelVisionCapable()) {
-              <div class="flex items-center gap-1 text-amber-600 dark:text-amber-400 font-semibold animate-pulse ml-2 text-[10.5px]">
-                <mat-icon class="text-xs scale-75">warning</mat-icon>
-                <span>Selected model doesn't support images (try 'llava')</span>
-              </div>
-            }
-          </div>
-          <span class="text-[10px] font-mono text-zinc-450 dark:text-zinc-500 select-none">Ollama API Engine</span>
-        </div>
         
         <!-- Voice Recording Overlay Dashboard Panel -->
         @if (state.isRecording()) {
@@ -281,7 +185,7 @@
         <div class="flex-1 flex items-center p-2.5 pl-4 pr-14 relative">
           <!-- Attachments picker button trigger -->
           <button (click)="triggerFileInput(filePicker)" 
-                  class="p-0 w-6 h-6 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl text-zinc-500 dark:text-zinc-450 hover:text-zinc-800 dark:hover:text-zinc-100 cursor-pointer transition-colors shrink-0 mb-0.5" 
+                  class="p-0 w-6 h-6 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl text-zinc-500 dark:text-zinc-450 hover:text-zinc-800 dark:hover:text-zinc-100 cursor-pointer transition-colors shrink-0 mb-0" 
                   title="Attach Files / Media">
             <mat-icon class="scale-95">add</mat-icon>
           </button>
@@ -296,7 +200,7 @@
 
           <!-- Voice / Mic record button -->
           <button (click)="toggleVoiceRecording()" 
-                  class="p-0 w-6 h-6 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl text-zinc-500 dark:text-zinc-450 hover:text-zinc-850 dark:hover:text-zinc-100 cursor-pointer transition-colors shrink-0 mb-0.5" 
+                  class="p-0 w-6 h-6 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl text-zinc-500 dark:text-zinc-450 hover:text-zinc-850 dark:hover:text-zinc-100 cursor-pointer transition-colors shrink-0 mb-0" 
                   [class.text-red-500]="state.isRecording()"
                   [title]="state.isRecording() ? 'Stop Recording' : 'Record Microphone Audio'">
             <mat-icon class="scale-95 text-zinc-500 dark:text-zinc-400">{{ state.isRecording() ? 'mic_off' : 'mic' }}</mat-icon>
@@ -345,62 +249,159 @@
     </app-video-player>
   }
 
-  <!-- Floating Right Sidebar to Navigate Previous Chat Conversations -->
-  @if (state.conversations().length > 0) {
-    <div id="prev-chats-sidebar" 
-         class="group fixed right-3 top-1/2 -translate-y-1/2 z-35 flex flex-col items-end gap-1.5 py-4 pl-5 pr-2.5 bg-transparent hover:bg-white/95 dark:hover:bg-zinc-900/95 hover:shadow-2xl hover:border hover:border-zinc-250/70 dark:hover:border-zinc-800/80 rounded-2xl transition-all duration-300 ease-out backdrop-blur-xs hover:backdrop-blur-md max-h-[80vh] overflow-y-auto no-scrollbar max-w-[280px]">
-      
-      <!-- Sidebar Header (only visible on hover) -->
-      <div class="hidden group-hover:flex items-center justify-between w-full pb-2 mb-2 border-b border-zinc-200/60 dark:border-zinc-800/60 gap-4 text-xs font-semibold text-zinc-500 dark:text-zinc-450 select-none animate-fadeIn">
-        <span class="flex items-center gap-1.5 font-display font-bold tracking-tight text-zinc-850 dark:text-zinc-200">
-          <mat-icon class="text-xs scale-75 text-indigo-600 dark:text-indigo-400">history</mat-icon> Chat History
+  <!-- Floating Toggle Sidebar Button -->
+  @if (!sidebarOpen()) {
+    <button (click)="sidebarOpen.set(!sidebarOpen())" 
+            class="fixed left-2 top-1/2 -translate-y-1/2 z-40 p-1 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border border-zinc-200/80 dark:border-zinc-800/80 rounded-full shadow-lg hover:shadow-xl hover:bg-zinc-50 dark:hover:bg-zinc-850 text-zinc-650 dark:text-zinc-350 cursor-pointer transition-all flex items-center justify-center focus:outline-none focus:ring-1 focus:ring-indigo-500 animate-fadeIn"
+            title="Toggle Chat History & Settings">
+      <mat-icon class="text-sm scale-95">chevron_right</mat-icon>
+    </button>
+  }
+
+  <!-- Sidebar Backdrop Overlay (only visible if sidebar open) -->
+  @if (sidebarOpen()) {
+    <button class="fixed inset-0 bg-black/10 dark:bg-black/35 z-30 backdrop-blur-xs transition-opacity duration-300 cursor-default w-full h-full border-none outline-none"
+         (click)="sidebarOpen.set(false)"
+         title="Close sidebar overlay">
+    </button>
+  }
+
+  <!-- Floating Left Sidebar to Navigate Previous Chat Conversations -->
+  <div id="prev-chats-sidebar-left" 
+       class="fixed left-4 top-4 bottom-4 z-45 w-[280px] flex flex-col gap-4 p-4 bg-white/95 dark:bg-zinc-900/95 shadow-2xl border border-zinc-200/80 dark:border-zinc-800/80 rounded-2xl transition-all duration-300 ease-out backdrop-blur-md max-h-[calc(100vh-2rem)]"
+       [class.translate-x-0]="sidebarOpen()"
+       [class.-translate-x-[320px]]="!sidebarOpen()"
+       [class.opacity-0]="!sidebarOpen()"
+       [class.pointer-events-none]="!sidebarOpen()">
+    
+    <!-- Sidebar Header -->
+    <div class="flex items-center justify-between w-full pb-3 border-b border-zinc-200/60 dark:border-zinc-800/60 select-none">
+      <div class="flex items-center gap-1.5">
+        <div class="h-6 w-6 rounded-md bg-indigo-600 flex items-center justify-center shadow-md shadow-indigo-600/15">
+          <mat-icon class="text-xs scale-90 text-white">bubble_chart</mat-icon>
+        </div>
+        <span class="font-display font-bold tracking-tight text-xs text-zinc-850 dark:text-zinc-200">
+          Ollama Client
         </span>
-        <button (click)="createNewChat(); $event.stopPropagation()" 
-                class="p-1 hover:bg-zinc-100 dark:hover:bg-zinc-850 rounded-md text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 cursor-pointer flex items-center justify-center transition-colors" 
-                title="Create New Chat">
-          <mat-icon class="text-xs scale-90">add</mat-icon>
-        </button>
+      </div>
+      <!-- Close Button inside sidebar -->
+      <button (click)="sidebarOpen.set(false)" 
+              class="p-1 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg text-zinc-400 hover:text-zinc-650 dark:hover:text-zinc-350 cursor-pointer flex items-center justify-center transition-colors"
+              title="Close Sidebar">
+        <mat-icon class="text-sm scale-90">close</mat-icon>
+      </button>
+    </div>
+
+    <!-- Compact Quick Action Buttons Row -->
+    <div class="flex items-center gap-1.5 w-full">
+      <button (click)="createNewChat()" 
+              class="flex-1 py-1.5 px-2 bg-indigo-50 hover:bg-indigo-150 text-indigo-650 dark:bg-indigo-950/40 dark:hover:bg-indigo-900/60 dark:text-indigo-300 rounded-lg text-center cursor-pointer transition-colors flex items-center justify-center gap-1 font-sans font-semibold text-[11px]" 
+              title="Start New Chat Session">
+        <mat-icon class="text-[13px] w-[13px] h-[13px] leading-[13px]">add</mat-icon>
+        <span>New Chat</span>
+      </button>
+      
+      <button (click)="state.clearAllConversations()" 
+              class="p-1.5 bg-zinc-50 hover:bg-red-50 hover:text-red-650 dark:bg-zinc-800/40 dark:hover:bg-red-950/20 dark:text-zinc-400 dark:hover:text-red-400 rounded-lg cursor-pointer transition-all flex items-center justify-center" 
+              title="Clear All Chat History">
+        <mat-icon class="text-sm scale-90">delete_sweep</mat-icon>
+      </button>
+
+      <button (click)="showSettings.set(true)" 
+              class="p-1.5 bg-zinc-50 hover:bg-zinc-150 dark:bg-zinc-800/40 dark:hover:bg-zinc-700/60 text-zinc-500 dark:text-zinc-400 rounded-lg cursor-pointer transition-colors flex items-center justify-center" 
+              title="Open Settings Dialog">
+        <mat-icon class="text-sm scale-90">settings</mat-icon>
+      </button>
+    </div>
+
+    <!-- Moved Model Selection Dropdown -->
+    <div class="flex flex-col gap-1.5 w-full border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3">
+      <span class="text-[10px] font-medium text-zinc-400 dark:text-zinc-500 select-none flex items-center gap-1">
+        <mat-icon class="text-[11px] h-3.5 w-3.5 leading-3.5 text-indigo-650 dark:text-indigo-400">smart_toy</mat-icon> Selected Model:
+      </span>
+      <div class="relative flex items-center bg-zinc-150 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-750 rounded-lg px-2 py-1 text-[11px] text-zinc-700 dark:text-zinc-300 font-medium hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors shadow-xs w-full">
+        <select [value]="state.settings().selectedModel" 
+                (change)="changeModel($event)" 
+                class="bg-transparent outline-none pr-5 cursor-pointer text-zinc-800 dark:text-zinc-200 font-sans border-none w-full truncate font-medium">
+          @for (model of state.models(); track model.digest) {
+            <option [value]="model.name" class="bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-100">{{ model.name }}</option>
+          }
+          <!-- Always include qwen2.5-coder:7b if not present in state.models() -->
+          @if (!hasModel('qwen2.5-coder:7b')) {
+            <option value="qwen2.5-coder:7b" class="bg-white dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400">qwen2.5-coder:7b (Pull Required)</option>
+          }
+          <!-- Always include deepseek-r1:8b if not present in state.models() -->
+          @if (!hasModel('deepseek-r1:8b')) {
+            <option value="deepseek-r1:8b" class="bg-white dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400">deepseek-r1:8b (Pull Required)</option>
+          }
+          @if (state.models().length === 0 && hasModel('qwen2.5-coder:7b') && hasModel('deepseek-r1:8b')) {
+            <option value="" class="bg-white dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400">Loading models...</option>
+          }
+        </select>
       </div>
 
-      <!-- Navigation list items -->
-      <ul class="flex flex-col gap-2.5 items-end w-full">
+      <!-- Vision Support Warning badge -->
+      @if (hasImageAttachment() && !isCurrentModelVisionCapable()) {
+        <div class="flex items-center gap-1 text-amber-600 dark:text-amber-400 font-semibold animate-pulse mt-1.5 text-[10px]">
+          <mat-icon class="text-[11px] h-3 w-3 leading-3">warning</mat-icon>
+          <span>Model has no vision capability</span>
+        </div>
+      }
+    </div>
+
+    <!-- Navigation list items -->
+    <div class="flex flex-col gap-1.5 w-full flex-1 overflow-y-auto no-scrollbar">
+      <span class="text-[10px] font-bold text-zinc-400 dark:text-zinc-550 select-none tracking-wider uppercase mb-1 flex items-center gap-1">
+        <mat-icon class="text-xs scale-75 text-indigo-650 dark:text-indigo-400">history</mat-icon> Chat History
+      </span>
+
+      <ul class="flex flex-col gap-2 w-full">
         @for (conv of state.conversations(); track conv.id) {
-          <li class="flex items-center gap-3 cursor-pointer select-none group/item justify-end w-full py-0.5 rounded-lg hover:bg-zinc-100/60 dark:hover:bg-zinc-800/30 px-1.5 outline-none focus-visible:ring-1 focus-visible:ring-indigo-550"
+          <li class="flex items-center gap-2.5 cursor-pointer select-none group/item justify-between w-full py-2 px-2.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800/50 outline-none transition-colors border border-transparent focus-visible:ring-1 focus-visible:ring-indigo-500"
               role="button"
               tabindex="0"
               (click)="selectConversation(conv.id)"
               (keydown.enter)="selectConversation(conv.id)"
               (keydown.space)="selectConversation(conv.id); $event.preventDefault()"
-              [class.bg-zinc-100/50]="state.activeConversationId() === conv.id"
-              [class.dark:bg-zinc-850/30]="state.activeConversationId() === conv.id">
+              [class.bg-zinc-100]="state.activeConversationId() === conv.id"
+              [class.dark:bg-zinc-800/40]="state.activeConversationId() === conv.id"
+              [class.border-indigo-100]="state.activeConversationId() === conv.id"
+              [class.dark:border-indigo-950/25]="state.activeConversationId() === conv.id">
             
-            <!-- Delete conversation action (visible only on hover of both sidebar and item) -->
+            <div class="flex items-center gap-2 min-w-0 flex-1">
+              <!-- Indicator dot -->
+              <div class="rounded-full shrink-0"
+                   [ngClass]="state.activeConversationId() === conv.id ? 
+                     'w-2 h-2 bg-indigo-600 dark:bg-indigo-400 shadow-sm shadow-indigo-600/30' : 
+                     'w-1.5 h-1.5 bg-zinc-350 dark:bg-zinc-700'">
+              </div>
+
+              <!-- Title of Chat -->
+              <span class="text-xs font-sans font-medium text-zinc-650 dark:text-zinc-300 truncate transition-all duration-200"
+                    [class.text-emerald-600]="state.activeConversationId() === conv.id"
+                    [class.dark:text-indigo-400]="state.activeConversationId() === conv.id"
+                    [class.font-semibold]="state.activeConversationId() === conv.id">
+                {{ conv.title || 'Untitled Conversation' }}
+              </span>
+            </div>
+
+            <!-- Delete conversation action (visible only on hover of item) -->
             <button (click)="state.deleteConversation(conv.id); $event.stopPropagation()"
-                    class="hidden group-hover:block opacity-0 group-hover/item:opacity-100 p-1 text-zinc-400 hover:text-red-500 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800/60 transition-all cursor-pointer mr-auto"
+                    class="opacity-0 group-hover/item:opacity-100 p-1 text-zinc-400 hover:text-red-500 rounded hover:bg-zinc-200/80 dark:hover:bg-zinc-700/60 transition-all cursor-pointer flex items-center justify-center shrink-0"
                     title="Delete Conversation">
               <mat-icon class="text-xs scale-75">delete</mat-icon>
             </button>
 
-            <!-- Hover label showing short name of chat -->
-            <span class="text-[11px] font-sans font-medium text-zinc-500 dark:text-zinc-350 truncate max-w-0 opacity-0 group-hover:max-w-[150px] group-hover:opacity-100 group-hover/item:text-indigo-600 dark:group-hover/item:text-indigo-400 transition-all duration-200 text-right whitespace-nowrap"
-                  [class.text-indigo-600]="state.activeConversationId() === conv.id"
-                  [class.dark:text-indigo-400]="state.activeConversationId() === conv.id"
-                  [class.font-semibold]="state.activeConversationId() === conv.id">
-              {{ conv.title || 'Untitled Conversation' }}
-            </span>
-
-            <!-- Indicator: Small line (or dot/pill) -->
-            <div class="rounded-full transition-all duration-300 shrink-0"
-                 [ngClass]="state.activeConversationId() === conv.id ? 
-                   'w-6 h-1.5 bg-indigo-600 dark:bg-indigo-400 shadow-sm shadow-indigo-600/30' : 
-                   'w-3.5 h-0.5 bg-zinc-350 dark:bg-zinc-700 group-hover:w-2 group-hover:h-2 group-hover:bg-zinc-450 dark:group-hover:bg-zinc-550 group-hover/item:bg-indigo-500'"
-                 [title]="conv.title || 'Untitled Chat'">
-            </div>
-
           </li>
+        }
+        @if (state.conversations().length === 0) {
+          <div class="text-[11px] text-zinc-400 dark:text-zinc-500 text-center py-6 select-none leading-relaxed">
+            No previous chats.<br>Create a new session to get started.
+          </div>
         }
       </ul>
     </div>
-  }
+
+  </div>
 
 </div>
