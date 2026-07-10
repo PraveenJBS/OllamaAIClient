@@ -82,8 +82,7 @@ import { MatIconModule } from '@angular/material/icon';
             <!-- Code text -->
             <div class="flex-1 py-3 px-4 overflow-x-auto text-xs leading-5">
               @for (line of lines(); track $index) {
-                <div class="h-5 leading-5 text-zinc-300 hover:bg-zinc-800/40 px-1 rounded-sm">
-                  @html highlightingLine(line)
+                <div class="h-5 leading-5 text-zinc-300 hover:bg-zinc-800/40 px-1 rounded-sm" [innerHTML]="highlightingLine(line)">
                 </div>
               }
             </div>
@@ -194,35 +193,49 @@ export class CodeViewerComponent {
     if (!line) return '&nbsp;';
     
     // Safely escape line HTML
-    let escaped = line
+    const escaped = line
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;');
 
-    // Apply simple highlighters for visual pop based on keyword lists
-    const keywords = [
-      'const', 'let', 'var', 'function', 'class', 'import', 'export', 'from', 'return',
-      'if', 'else', 'for', 'while', 'switch', 'case', 'break', 'continue', 'true', 'false',
-      'null', 'undefined', 'async', 'await', 'try', 'catch', 'finally', 'public', 'private',
-      'readonly', 'constructor', 'interface', 'type', 'extends', 'implements', 'new'
+    // Define tokens to match. Order is important (comments & strings first).
+    // All inner groups MUST be non-capturing (?:...) to preserve group index mapping.
+    const tokens = [
+      { type: 'comment', regex: /(?:\/\/.*|\/\*\*.*?\*\/)/ },
+      { type: 'string', regex: /(?:"[^"\\]*(?:\\.[^"\\]*)*"|'[^'\\]*(?:\\.[^'\\]*)*'|`[^`\\]*(?:\\.[^`\\]*)*`)/ },
+      { type: 'number', regex: /\b\d+(?:\.\d+)?\b/ },
+      { type: 'keyword', regex: /\b(?:const|let|var|function|class|import|export|from|return|if|else|for|while|switch|case|break|continue|true|false|null|undefined|async|await|try|catch|finally|public|private|readonly|constructor|interface|type|extends|implements|new|void|number|string|boolean|any)\b/ },
+      { type: 'builtin', regex: /\b(?:console|log|error|warn|info|window|document|process|global|require|module|exports|Object|Array|String|Number|Boolean|Function|Promise|Map|Set)\b/ }
     ];
 
-    // Highlight strings
-    escaped = escaped.replace(/(["'`])(.*?)\1/g, '<span class="text-emerald-400">$&</span>');
+    // Combine into a master regex with capturing groups for each type
+    const masterRegex = new RegExp(
+      tokens.map(t => `(${t.regex.source})`).join('|'),
+      'g'
+    );
 
-    // Highlight comments
-    escaped = escaped.replace(/(\/\/.*)$/g, '<span class="text-slate-500 italic">$&</span>');
-    escaped = escaped.replace(/(\/\*\*.*?\*\/)/g, '<span class="text-slate-500 italic">$&</span>');
+    return escaped.replace(masterRegex, (match, ...groups) => {
+      // Find which capturing group matched
+      const matchIndex = groups.findIndex((g, idx) => g !== undefined && idx < tokens.length);
+      if (matchIndex === -1) return match;
 
-    // Highlight keywords
-    for (const kw of keywords) {
-      const regex = new RegExp(`\\b${kw}\\b`, 'g');
-      escaped = escaped.replace(regex, `<span class="text-rose-400 font-semibold">${kw}</span>`);
-    }
-
-    // Highlight numbers
-    escaped = escaped.replace(/\b(\d+)\b/g, '<span class="text-amber-400">$1</span>');
-
-    return escaped;
+      const type = tokens[matchIndex].type;
+      
+      switch (type) {
+        case 'comment':
+          return `<span class="text-zinc-500 italic">${match}</span>`;
+        case 'string':
+          // Keep string content colored emerald
+          return `<span class="text-emerald-400">${match}</span>`;
+        case 'number':
+          return `<span class="text-amber-400">${match}</span>`;
+        case 'keyword':
+          return `<span class="text-rose-400 font-semibold">${match}</span>`;
+        case 'builtin':
+          return `<span class="text-blue-400 font-medium">${match}</span>`;
+        default:
+          return match;
+      }
+    });
   }
 }

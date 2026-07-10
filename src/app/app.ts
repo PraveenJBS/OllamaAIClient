@@ -50,6 +50,25 @@ export class App {
     return this.state.models().some(m => m.name === selected || m.name.split(':')[0] === selected);
   });
 
+  // Computed helper to check if there are any temporary image attachments
+  readonly hasImageAttachment = computed(() => {
+    return this.state.tempAttachments().some(att => att.type === 'image');
+  });
+
+  // Computed helper to check if the currently selected model supports images/multimodal vision
+  readonly isCurrentModelVisionCapable = computed(() => {
+    const selected = this.state.settings().selectedModel;
+    if (!selected) return false;
+    const nameLower = selected.toLowerCase();
+    return nameLower.includes('vision') || 
+           nameLower.includes('vl') || 
+           nameLower.includes('llava') || 
+           nameLower.includes('bakllava') || 
+           nameLower.includes('moondream') || 
+           nameLower.includes('minicpm') ||
+           nameLower.includes('mllama');
+  });
+
   // Suggestions
   readonly suggestions = [
     {
@@ -219,6 +238,22 @@ export class App {
   changeModel(event: Event): void {
     const select = event.target as HTMLSelectElement;
     this.state.updateSettings({ selectedModel: select.value });
+  }
+
+  // --- Conversation Selectors & Creation ---
+  createNewChat(): void {
+    this.state.createNewConversation();
+    this.isScrollAtBottom.set(true);
+    setTimeout(() => this.scrollToBottom(), 50);
+  }
+
+  selectConversation(id: string): void {
+    this.state.activeConversationId.set(id);
+    this.isScrollAtBottom.set(true);
+    // Smooth scroll to bottom after layout updates
+    setTimeout(() => {
+      this.scrollToBottom();
+    }, 100);
   }
 
   // --- Voice timer format ---

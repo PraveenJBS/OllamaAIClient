@@ -827,6 +827,19 @@ export class ChatStateService {
       }
       console.error('Error generating AI response:', error);
       
+      const errorMsg = error.message || 'Generation Interrupted';
+      const isConnectionError = errorMsg.toLowerCase().includes('failed to fetch') || 
+                                errorMsg.toLowerCase().includes('networkerror') || 
+                                errorMsg.toLowerCase().includes('fetch failed') ||
+                                errorMsg.toLowerCase().includes('terminated');
+
+      let displayMessage = '';
+      if (isConnectionError) {
+        displayMessage = `Failed to connect to Ollama at ${this.settings().ollamaUrl}. Make sure Ollama is active and that the model "${activeModel}" is pulled.`;
+      } else {
+        displayMessage = `Ollama Error: ${errorMsg}\n\n(Tip: If you uploaded an image, please verify that your selected model "${activeModel}" supports vision/multimodal inputs, e.g., 'llava'.)`;
+      }
+
       // Update message with error details
       this.conversations.update(convs => convs.map(c => {
         if (c.id === conversationId) {
@@ -837,7 +850,7 @@ export class ChatStateService {
                 return {
                   ...m,
                   status: 'error',
-                  content: m.content ? m.content + `\n\n[Error: ${error.message || 'Generation Interrupted'}]` : `Failed to connect to Ollama. Make sure Ollama is active at ${this.settings().ollamaUrl} and that the model "${activeModel}" is pulled.`
+                  content: m.content ? m.content + `\n\n[Error: ${errorMsg}]` : displayMessage
                 };
               }
               return m;

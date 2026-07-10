@@ -61,6 +61,11 @@
 
     <!-- Right Controls: Settings and Wipe -->
     <div class="flex items-center gap-2">
+      <button (click)="createNewChat()" 
+              class="p-2 hover:bg-indigo-50 dark:hover:bg-indigo-950/20 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-xl text-zinc-500 dark:text-zinc-400 cursor-pointer transition-colors" 
+              title="Start New Chat Session">
+        <mat-icon class="text-sm scale-90">add_comment</mat-icon>
+      </button>
       <button (click)="state.clearAllConversations()" 
               class="p-2 hover:bg-red-50 dark:hover:bg-red-950/20 hover:text-red-600 rounded-xl text-zinc-500 dark:text-zinc-400 cursor-pointer transition-all" 
               title="Clear Conversation Logs">
@@ -217,6 +222,14 @@
                 }
               </select>
             </div>
+
+            <!-- Vision Support Warning badge -->
+            @if (hasImageAttachment() && !isCurrentModelVisionCapable()) {
+              <div class="flex items-center gap-1 text-amber-600 dark:text-amber-400 font-semibold animate-pulse ml-2 text-[10.5px]">
+                <mat-icon class="text-xs scale-75">warning</mat-icon>
+                <span>Selected model doesn't support images (try 'llava')</span>
+              </div>
+            }
           </div>
           <span class="text-[10px] font-mono text-zinc-450 dark:text-zinc-500 select-none">Ollama API Engine</span>
         </div>
@@ -330,6 +343,64 @@
     <app-video-player [attachment]="selectedPreviewVideo()!" 
                       (closeOverlay)="selectedPreviewVideo.set(null)">
     </app-video-player>
+  }
+
+  <!-- Floating Right Sidebar to Navigate Previous Chat Conversations -->
+  @if (state.conversations().length > 0) {
+    <div id="prev-chats-sidebar" 
+         class="group fixed right-3 top-1/2 -translate-y-1/2 z-35 flex flex-col items-end gap-1.5 py-4 pl-5 pr-2.5 bg-transparent hover:bg-white/95 dark:hover:bg-zinc-900/95 hover:shadow-2xl hover:border hover:border-zinc-250/70 dark:hover:border-zinc-800/80 rounded-2xl transition-all duration-300 ease-out backdrop-blur-xs hover:backdrop-blur-md max-h-[80vh] overflow-y-auto no-scrollbar max-w-[280px]">
+      
+      <!-- Sidebar Header (only visible on hover) -->
+      <div class="hidden group-hover:flex items-center justify-between w-full pb-2 mb-2 border-b border-zinc-200/60 dark:border-zinc-800/60 gap-4 text-xs font-semibold text-zinc-500 dark:text-zinc-450 select-none animate-fadeIn">
+        <span class="flex items-center gap-1.5 font-display font-bold tracking-tight text-zinc-850 dark:text-zinc-200">
+          <mat-icon class="text-xs scale-75 text-indigo-600 dark:text-indigo-400">history</mat-icon> Chat History
+        </span>
+        <button (click)="createNewChat(); $event.stopPropagation()" 
+                class="p-1 hover:bg-zinc-100 dark:hover:bg-zinc-850 rounded-md text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 cursor-pointer flex items-center justify-center transition-colors" 
+                title="Create New Chat">
+          <mat-icon class="text-xs scale-90">add</mat-icon>
+        </button>
+      </div>
+
+      <!-- Navigation list items -->
+      <ul class="flex flex-col gap-2.5 items-end w-full">
+        @for (conv of state.conversations(); track conv.id) {
+          <li class="flex items-center gap-3 cursor-pointer select-none group/item justify-end w-full py-0.5 rounded-lg hover:bg-zinc-100/60 dark:hover:bg-zinc-800/30 px-1.5 outline-none focus-visible:ring-1 focus-visible:ring-indigo-550"
+              role="button"
+              tabindex="0"
+              (click)="selectConversation(conv.id)"
+              (keydown.enter)="selectConversation(conv.id)"
+              (keydown.space)="selectConversation(conv.id); $event.preventDefault()"
+              [class.bg-zinc-100/50]="state.activeConversationId() === conv.id"
+              [class.dark:bg-zinc-850/30]="state.activeConversationId() === conv.id">
+            
+            <!-- Delete conversation action (visible only on hover of both sidebar and item) -->
+            <button (click)="state.deleteConversation(conv.id); $event.stopPropagation()"
+                    class="hidden group-hover:block opacity-0 group-hover/item:opacity-100 p-1 text-zinc-400 hover:text-red-500 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800/60 transition-all cursor-pointer mr-auto"
+                    title="Delete Conversation">
+              <mat-icon class="text-xs scale-75">delete</mat-icon>
+            </button>
+
+            <!-- Hover label showing short name of chat -->
+            <span class="text-[11px] font-sans font-medium text-zinc-500 dark:text-zinc-350 truncate max-w-0 opacity-0 group-hover:max-w-[150px] group-hover:opacity-100 group-hover/item:text-indigo-600 dark:group-hover/item:text-indigo-400 transition-all duration-200 text-right whitespace-nowrap"
+                  [class.text-indigo-600]="state.activeConversationId() === conv.id"
+                  [class.dark:text-indigo-400]="state.activeConversationId() === conv.id"
+                  [class.font-semibold]="state.activeConversationId() === conv.id">
+              {{ conv.title || 'Untitled Conversation' }}
+            </span>
+
+            <!-- Indicator: Small line (or dot/pill) -->
+            <div class="rounded-full transition-all duration-300 shrink-0"
+                 [ngClass]="state.activeConversationId() === conv.id ? 
+                   'w-6 h-1.5 bg-indigo-600 dark:bg-indigo-400 shadow-sm shadow-indigo-600/30' : 
+                   'w-3.5 h-0.5 bg-zinc-350 dark:bg-zinc-700 group-hover:w-2 group-hover:h-2 group-hover:bg-zinc-450 dark:group-hover:bg-zinc-550 group-hover/item:bg-indigo-500'"
+                 [title]="conv.title || 'Untitled Chat'">
+            </div>
+
+          </li>
+        }
+      </ul>
+    </div>
   }
 
 </div>
